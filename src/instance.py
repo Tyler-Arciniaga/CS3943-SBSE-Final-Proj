@@ -1,8 +1,11 @@
 """Instance loader (spec 3.1)."""
 
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
+
+from src.fitness import compute_bounds
 
 
 @dataclass(frozen=True)
@@ -31,6 +34,11 @@ class Instance:
     @property
     def n_employees(self):
         return len(self.wage) - 1  # row 0 is not an employee
+
+    @cached_property
+    def bounds(self):
+        """Normalization bounds, computed on first use and then remembered."""
+        return compute_bounds(self)
 
 
 def load_instance(path):

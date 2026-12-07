@@ -20,3 +20,18 @@ Log of every deviation from `PROJECT_CONTEXT.md` (what, why, effect) and of tune
   hour, 4 different available employees can meet all 4 required skills (1588 of seeds 0 to 9999
   pass). Chosen before any search was run. Effect: remaining shortfall in results is not forced by
   any single hour. It ignores weekly hours, so it does not promise zero overtime at full coverage.
+
+## S2 fitness bounds and choices not fixed by the spec (2026-12-07)
+
+- Bounds per instance:
+
+  | Instance | C_worst | C_best | K_max | O_max |
+  | --- | --- | --- | --- | --- |
+  | `ordinary_week` | -6882 | 672 | 28560 | 100 |
+  | `release_week` | -7770 | 672 | 28560 | 100 |
+
+- `O_norm` is not clipped. It stays in [0, 1] for valid schedules but can pass 1 for invalid ones
+  (the abstract says normalized to [0, 1]). Effect: only schedules that already carry a penalty.
+- `O_norm = 0` when `O_max = 0`, to avoid dividing by zero. Only happens on tiny test instances.
+- `evaluate` calls `evaluate_batch` with one row, so the fitness math exists in one place. Bounds
+  are cached as `Instance.bounds`.
