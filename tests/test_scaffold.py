@@ -1,13 +1,21 @@
 """S0 smoke tests: the packages and project modules can be imported."""
+
 import importlib
 
 import pytest
 
 
-@pytest.mark.parametrize("module", [
-    "src.instance", "src.fitness", "src.random_search",
-    "src.ga", "src.landscape", "src.naive_fitness",
-])
+@pytest.mark.parametrize(
+    "module",
+    [
+        "src.instance",
+        "src.fitness",
+        "src.random_search",
+        "src.ga",
+        "src.landscape",
+        "src.naive_fitness",
+    ],
+)
 def test_project_modules_import(module):
     importlib.import_module(module)
 
