@@ -62,8 +62,9 @@ how a GA compares with random search on it.
 
 # Experimental Setup {#experimental-setup .unnumbered}
 
-A fixed-seed computer generated benchmark of 20 employees (hourly rates
-\$40 to \$90, skills 1 to 5 per work stream, PTO days) with two
-instances: an ordinary week and a release week.
+A fixed-seed computer generated benchmark of 20 employees (flat hourly
+rates of \$45 for juniors, \$65 for mids and \$85 for seniors, skills 1
+to 5 per work stream, PTO days) with two instances: an ordinary week and
+a release week.
 
 The genetic algorithm will also be written with pymoo.

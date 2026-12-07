@@ -68,7 +68,7 @@ An instance file (`.npz`) holds:
 
 Generator rules (PROPOSED, fixed seeds, all parameters in one config block):
 
-- 20 employees: 6 seniors, 8 mids, 6 juniors. Wage by seniority: junior $40 to 55, mid $55 to 75, senior $75 to 90.
+- 20 employees: 6 seniors, 8 mids, 6 juniors. Flat hourly wage by seniority: junior $45, mid $65, senior $85.
 - Skills: each employee has 1 or 2 primary streams (senior 4 to 5, mid 3 to 4, junior 2 to 3) and weaker skill elsewhere (senior 2 to 4, mid 1 to 3, junior 1 to 2). Wage must correlate with skill so that cost and coverage conflict.
 - Availability: each employee has 2 random days off.
 - `r`: stream base (incident 4, triage 2, review 3, QA 3) plus noise in {-1, 0, +1} with probabilities (0.2, 0.6, 0.2), clipped to 1..5.
