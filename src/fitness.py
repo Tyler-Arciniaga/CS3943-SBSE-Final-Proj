@@ -60,7 +60,8 @@ def compute_bounds(inst):
 
 
 def evaluate_batch(X, inst):
-    """Score many schedules. X has shape (P, N): one schedule per row.
+    """P = number of schedules. N = Number of slots.
+    Score many schedules. X has shape (P, N): one schedule per row.
 
     Returns a dict where every value is an array of length P.
     """
@@ -80,13 +81,13 @@ def evaluate_batch(X, inst):
     K = inst.wage[X].sum(axis=1)  # wage[0] = 0, so empty slots do not cost anything.
 
     # Overtime
-    # Count each employee's hours in every schedule with one bincount call:
-    # shifting row p by p * (E+1) gives each schedule its own set of bins.
+    # One schedule at a time: count everyone's hours, then add up the hours over
+    # the threshold. bincount counts how often each ID appears in the schedule.
     n_ids = inst.n_employees + 1
-    shifted = X + n_ids * np.arange(n_schedules)[:, None]
-    hours = np.bincount(shifted.ravel(), minlength=n_schedules * n_ids)
-    hours = hours.reshape(n_schedules, n_ids)[:, 1:]  # drop the "unfilled" column
-    O = np.maximum(0, hours - OVERTIME_THRESHOLD).sum(axis=1)
+    O = np.zeros(n_schedules, dtype=int)
+    for p in range(n_schedules):
+        hours = np.bincount(X[p], minlength=n_ids)[1:]  # drop the "unfilled" count
+        O[p] = np.maximum(0, hours - OVERTIME_THRESHOLD).sum()
 
     # Hard Violations
     # Double-booking: sort the 4 IDs of each hour so repeats sit side by side,
