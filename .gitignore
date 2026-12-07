@@ -1,0 +1,17 @@
+# Local assistant instructions
+CLAUDE.md
+
+# macOS
+.DS_Store
+
+# Virtual environment (recreate from requirements.txt)
+.venv/
+
+# Python and pytest caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor settings
+.vscode/
+.idea/
