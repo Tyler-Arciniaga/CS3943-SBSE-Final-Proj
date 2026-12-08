@@ -15,3 +15,7 @@ __pycache__/
 # Editor settings
 .vscode/
 .idea/
+
+# Per-run experiment files (rebuilt by experiments/run_experiments.py);
+# the combined CSVs and best_schedules.npz are committed instead
+results/runs/

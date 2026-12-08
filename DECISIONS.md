@@ -115,3 +115,14 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   | `ordinary_week` | 0.3473 | 0.2670 | -152.4 |
 
   The GA's worst seed beat the feasible baseline's best on both instances.
+
+## S5 experiment runner choices not fixed by the spec (2026-12-07)
+
+- Three methods, not two: GA, uniform random search and the feasibility-aware random baseline,
+  all with seeds 0-29 and B = 100,000 on both instances (180 runs).
+- Checkpoints are stored in long format (`results/checkpoints.csv`: one row per run per
+  checkpoint) so `analyze.py` can group them with pandas.
+- Extra output not in the spec: `results/best_schedules.npz` (best schedule of every run, key
+  `instance/method/seed`), for S7 (plateau sampling around GA final bests) and S8.
+- Resume works through one file per finished run in `results/runs/`, written atomically. A run
+  file recorded with a different budget stops the script instead of mixing budgets.
