@@ -98,3 +98,20 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 - **O:** 0 from the first generation to the last, so there was nothing to improve (see
   `GOTCHAS.md`).
 - Only the GA was tuned: random search has no settings.
+
+## Feasibility-aware random baseline added (2026-12-07)
+
+- What: `run_feasible_random_search` (spec 3.7, optional). For each (day, hour) it picks 4
+  different employees available that day, in random order, one per stream. Same budget, same
+  `evaluate`, same seeds as the other methods. Both baselines are reported; the uniform one stays
+  because the abstract promises it.
+- Choice not fixed by the spec: it never leaves a slot unfilled ("pick a random employee"). Every
+  day has at least 4 available people, so this is always possible (asserted).
+- Effect (pilot seeds 100-109, B = 100,000, mean best `f`):
+
+  | Instance | GA | Feasible random | Uniform random |
+  | --- | --- | --- | --- |
+  | `release_week` | 0.3519 | 0.2720 | -152.4 |
+  | `ordinary_week` | 0.3473 | 0.2670 | -152.4 |
+
+  The GA's worst seed beat the feasible baseline's best on both instances.

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 from src.fitness import evaluate  # noqa: E402
 from src.ga import POP_SIZE, run_ga  # noqa: E402
 from src.instance import load_instance  # noqa: E402
-from src.random_search import run_random_search  # noqa: E402
+from src.random_search import run_feasible_random_search, run_random_search  # noqa: E402
 from src.run_result import BUDGET  # noqa: E402
 
 SEEDS = [100, 101, 102]
@@ -56,10 +56,12 @@ def main():
             result = run_ga(inst, seed=seed, **({"budget": BUDGET} | settings))
             rows.append(row(name, seed, result, time.time() - start))
         print("done:", name)
-    for seed in SEEDS:
-        start = time.time()
-        result = run_random_search(inst, BUDGET, seed)
-        rows.append(row("random search", seed, result, time.time() - start))
+    baselines = {"random search": run_random_search, "feasible random": run_feasible_random_search}
+    for name, run in baselines.items():
+        for seed in SEEDS:
+            start = time.time()
+            result = run(inst, BUDGET, seed)
+            rows.append(row(name, seed, result, time.time() - start))
 
     table = pd.DataFrame(rows)
     table.to_csv(ROOT / "results" / "pilot.csv", index=False)

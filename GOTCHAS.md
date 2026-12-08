@@ -22,7 +22,9 @@ still go in `DECISIONS.md`.
 - **Why it matters:** "the GA beats random search" is a low bar. Beating random search does not by
   itself show that the GA found good schedules, so also look at the metrics (violations, unfilled
   slots, fraction of slots meeting required skill).
-- **Possible fix:** add the optional feasibility-aware random baseline (spec 3.7) if there is time.
+- **Fix (done):** the feasibility-aware random baseline. Its schedules have no violations and no
+  empty slots, so it scores about 0.25 on average and 0.27 at best. The GA still wins clearly
+  (0.35).
 
 ### What actually made the GA better (S4)
 
@@ -38,3 +40,13 @@ still go in `DECISIONS.md`.
   far below 40, so the overtime term is inactive unless a schedule leans heavily on a few people.
 - **Why it matters:** the real trade-off in these results is coverage against cost. Do not present
   overtime as a conflict the GA resolved.
+
+### The feasible baseline leads the GA for the first ~6,000 evaluations
+
+- **What:** on `release_week` (seeds 100-102) the feasible baseline is ahead until 5,500 to 6,400
+  evaluations, then the GA overtakes it and keeps climbing; the baseline barely moves after that
+  (0.268 at 2,000 evaluations, 0.272 at 100,000).
+- **Why:** the GA starts from uniform random schedules full of violations and first has to remove
+  them. The baseline starts valid but cannot learn.
+- **Why it matters:** with a demo budget below about 6,000, the GA would lose to this baseline.
+  The convergence plots will show the crossing; explain it rather than hide it.
