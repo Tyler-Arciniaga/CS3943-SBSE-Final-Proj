@@ -23,3 +23,18 @@ still go in `DECISIONS.md`.
   itself show that the GA found good schedules, so also look at the metrics (violations, unfilled
   slots, fraction of slots meeting required skill).
 - **Possible fix:** add the optional feasibility-aware random baseline (spec 3.7) if there is time.
+
+### What actually made the GA better (S4)
+
+- **What:** the jump from `f` = 0.26 to 0.35 on `release_week` came from 1 swap per child instead of
+  3 and a 5x larger budget. The reassign mutation does not measurably change fitness.
+- **What to say:** do not claim the reassign mutation caused the improvement. It leaves slightly
+  fewer empty slots and is the only mutation that can change cost. Crossover can too, which is why
+  swap-only runs also reach 0.35.
+
+### Overtime never shows up in the results
+
+- **What:** `O` = 0 in every pilot run, GA and random. 336 hours over 20 people is about 17 each,
+  far below 40, so the overtime term is inactive unless a schedule leans heavily on a few people.
+- **Why it matters:** the real trade-off in these results is coverage against cost. Do not present
+  overtime as a conflict the GA resolved.

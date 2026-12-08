@@ -35,3 +35,66 @@ Log of every deviation from `PROJECT_CONTEXT.md` (what, why, effect) and of tune
 - `O_norm = 0` when `O_max = 0`, to avoid dividing by zero. Only happens on tiny test instances.
 - `evaluate` calls `evaluate_batch` with one row, so the fitness math exists in one place. Bounds
   are cached as `Instance.bounds`.
+
+## S3 search choices not fixed by the spec (2026-12-07)
+
+- Starting GA values (replaced by the S4 frozen values below): population 100, 3 swaps per child,
+  crossover probability 0.9.
+- Both methods score schedules with `evaluate_batch` (the function `evaluate` itself calls), so
+  the fitness is identical and runs are fast.
+- The GA's initial population counts toward the budget. The budget must be a multiple of the
+  population size, otherwise `run_ga` raises, because pymoo would overshoot it.
+- pymoo's duplicate elimination stays on (its default): a child identical to another schedule is
+  remade before scoring, so it does not use up budget. Random search has no such step (a repeat
+  among 21^336 schedules is practically impossible).
+- Added `src/run_result.py` (not in the spec's layout): the result type, checkpoints and the
+  equal-budget assertion shared by both methods.
+
+## S4: reassign mutation added (2026-12-07)
+
+- What: after the swap, each child has a 0.1 chance of one random slot being set to a random
+  employee or 0 (spec 3.6 fallback). Why: a swap cannot change K, O or the number of empty slots;
+  owner's decision to include it. Effect: fewer unfilled slots. **No measurable effect on fitness**
+  (10 seeds, 100,000 evaluations, mean `f` without / with: release 0.35195 / 0.35190, ordinary
+  0.34692 / 0.34728; the spread between seeds is about 0.0004).
+- **To do:** the abstract says "crossover and swap mutation" and must also mention the reassign
+  mutation.
+
+## S4: frozen configuration (2026-12-07)
+
+| Setting | Frozen | S3 start | Tried |
+| --- | --- | --- | --- |
+| Budget B (evaluations per run, both methods) | 100,000 | 20,000 | 20k, 50k, 100k, 200k |
+| Population size | 50 | 100 | 20, 50, 100, 200, 400 |
+| Swaps per child | 1 | 3 | 1, 3, 10 |
+| Reassign probability per child | 0.1 | 0 | 0, 0.1, 0.3, 0.5, 1 |
+| Crossover probability | 0.9 | 0.9 | 0.1, 0.5, 0.9, 1 |
+
+Generations = B / population = 2,000. Changes from the spec: B is 100,000 instead of 20,000.
+
+### Pilot notes
+
+Pilot on `release_week`, seeds 100-102, so the experiment seeds 0-29 were never used for tuning.
+Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means over 3 seeds:
+
+| Configuration | `f` | `C` | Unfilled | Slots meeting skill | Peak shortfall |
+| --- | --- | --- | --- | --- | --- |
+| Frozen | 0.352 | 67 | 0 | 94% | 0 |
+| Frozen, B = 20,000 | 0.324 | -176 | 0.7 | 77% | 1 |
+| Frozen, B = 200,000 | 0.353 | 89 | 0 | 96% | 0 |
+| Frozen, no reassign | 0.352 | 59 | 1.7 | 94% | 0 |
+| Frozen, 3 swaps | 0.310 | -388 | 2.7 | 68% | 2.7 |
+| Frozen, 10 swaps | -3.104 | -1741 | 45 | 45% | 29 |
+| S3 starting values | 0.257 | -1142 | 20 | 52% | 18 |
+| Random search, B = 100,000 | -151.8 | -1384 | 21 | 47% | 30 |
+
+- **Swaps per child mattered most.** Likely reason: every swap moves two people to other hours,
+  which can make them double-booked or put them on a day off, and one violation costs 2, far more
+  than any gain. More swaps per child means more children that are thrown away.
+- **Budget mattered next.** At 20,000 the GA was still climbing. 200,000 adds only about 0.001.
+- Population 20 to 100 and crossover 0.5 to 0.9 made little difference.
+- **K:** best schedule of seed 100 went from $20,460 (generation 1) up to $20,995 (generation 200,
+  while empty slots were being filled) and down to $19,700 (generation 2,000).
+- **O:** 0 from the first generation to the last, so there was nothing to improve (see
+  `GOTCHAS.md`).
+- Only the GA was tuned: random search has no settings.
