@@ -144,3 +144,29 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 - The GA-overtakes-feasible point is reported two ways: on the mean curves (6,300 evaluations on
   both instances, set by the slowest GA run to become valid) and run by run with the same seed
   (median about 6,000, range 4,500 to 7,000).
+
+## S7 landscape and ablation choices not fixed by the spec (2026-12-08)
+
+- Plateau sampling: 10,000 random swaps per kind of start schedule, spread over 30 starts.
+  Four kinds instead of the spec's two (uniform random draws, GA final bests): feasible random
+  draws and feasible random final bests were added, because uniform draws are almost all
+  invalid and are not a fair "unoptimized" reference. Extra columns beyond the plateau fraction:
+  improving, worsening and violation-creating swaps. Seed 0.
+- Cost-versus-coverage conflict is measured with Spearman rho over each method's 30 final
+  schedules, alongside the scatter.
+- Naive-fitness ablation: run as an extra method `ga_naive` through the same runner
+  (`--methods ga_naive --out results/ablation`), so it is resumable and uses the same seeds
+  and budget. It is kept out of the main comparison and S6 outputs. `run_ga` gained a `fitness`
+  argument (default: the real fitness); the final metrics always come from the real `evaluate`.
+- The naive fitness ignores `d`, and the two instances differ only in `d`, so `ga_naive` solves
+  the same problem on both and gives identical results per seed. Expected, not a bug.
+- Ablation reported on `release_week` only (owner's plan: one block of 30 runs, decided once
+  S5 and S6 were done). Effect: no information lost, by the point above; `release_week` is also
+  the only instance with peak (`d = 3`) slots, where the naive fitness was expected to fail.
+  Run with `--instances release_week`.
+- **Result differs from the spec's stated goal.** The spec expected the naive GA to "look good
+  while peak shortfall is worse". Peak shortfall is only slightly worse (release week mean 0.23
+  vs 0.03; 7 of 30 naive runs leave 1 point, small effect, p = 0.025). The large effect is cost:
+  the naive GA spends about $25,660 vs $19,460 (+32%) to buy surplus skill, because the naive
+  coverage term rewards surplus as much as it punishes shortfall, and its narrower normalization
+  range lets coverage outweigh cost. Report it this way; do not claim a large peak-shortfall effect.

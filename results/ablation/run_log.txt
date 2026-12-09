@@ -1,0 +1,73 @@
+--- start 2026-12-08 22:26:20  budget 100000  seeds 0-29
+ordinary_week  ga_naive         seed  0  f     0.3167    6.3 s
+ordinary_week  ga_naive         seed  1  f     0.3171    5.3 s
+ordinary_week  ga_naive         seed  2  f     0.3161    6.2 s
+ordinary_week  ga_naive         seed  3  f     0.3167    4.9 s
+ordinary_week  ga_naive         seed  4  f     0.3179    5.2 s
+ordinary_week  ga_naive         seed  5  f     0.3179    5.2 s
+ordinary_week  ga_naive         seed  6  f     0.3151    5.2 s
+ordinary_week  ga_naive         seed  7  f     0.3156    5.2 s
+ordinary_week  ga_naive         seed  8  f     0.3162    5.2 s
+ordinary_week  ga_naive         seed  9  f     0.3166    5.7 s
+ordinary_week  ga_naive         seed 10  f     0.3167    5.0 s
+ordinary_week  ga_naive         seed 11  f     0.3168    5.4 s
+ordinary_week  ga_naive         seed 12  f     0.3144    5.9 s
+ordinary_week  ga_naive         seed 13  f     0.3173    5.3 s
+ordinary_week  ga_naive         seed 14  f     0.3159    5.5 s
+ordinary_week  ga_naive         seed 15  f     0.3154    5.0 s
+ordinary_week  ga_naive         seed 16  f     0.3167    5.2 s
+ordinary_week  ga_naive         seed 17  f     0.3180    5.2 s
+ordinary_week  ga_naive         seed 18  f     0.3175    5.3 s
+ordinary_week  ga_naive         seed 19  f     0.3163    5.0 s
+ordinary_week  ga_naive         seed 20  f     0.3157    6.0 s
+ordinary_week  ga_naive         seed 21  f     0.3160    5.9 s
+ordinary_week  ga_naive         seed 22  f     0.3165    5.1 s
+ordinary_week  ga_naive         seed 23  f     0.3166    5.6 s
+ordinary_week  ga_naive         seed 24  f     0.3168    5.4 s
+ordinary_week  ga_naive         seed 25  f     0.3155    5.2 s
+ordinary_week  ga_naive         seed 26  f     0.3151    5.1 s
+ordinary_week  ga_naive         seed 27  f     0.3167    5.0 s
+ordinary_week  ga_naive         seed 28  f     0.3153    5.0 s
+ordinary_week  ga_naive         seed 29  f     0.3165    5.3 s
+release_week   ga_naive         seed  0  f     0.3182    4.9 s
+release_week   ga_naive         seed  1  f     0.3185    5.5 s
+release_week   ga_naive         seed  2  f     0.3175    4.9 s
+release_week   ga_naive         seed  3  f     0.3180    5.0 s
+release_week   ga_naive         seed  4  f     0.3191    4.9 s
+release_week   ga_naive         seed  5  f     0.3192    5.2 s
+release_week   ga_naive         seed  6  f     0.3160    5.2 s
+release_week   ga_naive         seed  7  f     0.3170    5.2 s
+release_week   ga_naive         seed  8  f     0.3172    4.9 s
+release_week   ga_naive         seed  9  f     0.3176    4.9 s
+release_week   ga_naive         seed 10  f     0.3182    4.9 s
+release_week   ga_naive         seed 11  f     0.3183    5.0 s
+release_week   ga_naive         seed 12  f     0.3156    5.0 s
+release_week   ga_naive         seed 13  f     0.3185    5.3 s
+release_week   ga_naive         seed 14  f     0.3173    5.3 s
+release_week   ga_naive         seed 15  f     0.3168    5.6 s
+release_week   ga_naive         seed 16  f     0.3179    5.2 s
+release_week   ga_naive         seed 17  f     0.3192    5.5 s
+release_week   ga_naive         seed 18  f     0.3187    5.1 s
+release_week   ga_naive         seed 19  f     0.3179    5.1 s
+release_week   ga_naive         seed 20  f     0.3172    7.1 s
+release_week   ga_naive         seed 21  f     0.3174    5.5 s
+release_week   ga_naive         seed 22  f     0.3178    5.8 s
+release_week   ga_naive         seed 23  f     0.3178    5.6 s
+release_week   ga_naive         seed 24  f     0.3182    5.7 s
+release_week   ga_naive         seed 25  f     0.3165    5.7 s
+release_week   ga_naive         seed 26  f     0.3164    5.9 s
+release_week   ga_naive         seed 27  f     0.3181    5.9 s
+release_week   ga_naive         seed 28  f     0.3167    5.6 s
+release_week   ga_naive         seed 29  f     0.3178    5.7 s
+runs per instance and method:
+instance       method  
+ordinary_week  ga_naive    30
+release_week   ga_naive    30
+compute time of all saved runs: 5.4 min
+--- done in 5.4 min (this invocation)
+--- start 2026-12-08 22:47:25  budget 100000  seeds 0-29
+runs per instance and method:
+instance      method  
+release_week  ga_naive    30
+compute time of all saved runs: 2.7 min
+--- done in 0.0 min (this invocation)

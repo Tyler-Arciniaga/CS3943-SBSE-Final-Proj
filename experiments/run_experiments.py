@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.instance import load_instance  # noqa: E402
 from src.ga import run_ga  # noqa: E402
+from src.naive_fitness import run_ga_naive  # noqa: E402
 from src.random_search import run_feasible_random_search, run_random_search  # noqa: E402
 from src.run_result import BUDGET  # noqa: E402
 
@@ -44,6 +45,12 @@ METHODS = {
     "random": run_random_search,  # uniform random search, the promised baseline
     "feasible_random": run_feasible_random_search,  # stronger optional baseline
 }
+# Not part of the main comparison: the naive-fitness ablation (S7), run on its own
+# with: python experiments/run_experiments.py --methods ga_naive --instances release_week \
+#           --out results/ablation
+# Its checkpoints hold NAIVE fitness; its final metrics use the real evaluate.
+EXTRA_METHODS = {"ga_naive": run_ga_naive}
+ALL_METHODS = METHODS | EXTRA_METHODS
 SEEDS = list(range(30))  # the same seed list for every method (spec 3.7)
 METRICS = [
     "f", "C", "K", "O", "C_norm", "K_norm", "O_norm", "V_double", "V_avail", "P",
@@ -71,7 +78,7 @@ def save_run(path, record):
 def do_run(inst, method, seed, budget):
     """Run one method once and return everything worth keeping, as plain JSON types."""
     start = time.time()
-    result = METHODS[method](inst, budget, seed)
+    result = ALL_METHODS[method](inst, budget, seed)
     seconds = time.time() - start
     assert result.n_evals == budget, "equal budget broken"
 
@@ -158,7 +165,7 @@ def main(argv=None):
     )
     parser.add_argument("--instances", nargs="+", default=INSTANCES)
     parser.add_argument(
-        "--methods", nargs="+", default=list(METHODS), choices=list(METHODS)
+        "--methods", nargs="+", default=list(METHODS), choices=list(ALL_METHODS)
     )
     parser.add_argument("--out", type=Path, default=ROOT / "results")
     args = parser.parse_args(argv)

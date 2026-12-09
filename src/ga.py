@@ -15,7 +15,11 @@ pymoo always MINIMIZES, so it is given F = -f (f is our fitness, to maximize).
 """
 
 import numpy as np
-from pymoo.algorithms.soo.nonconvex.ga import GA, FitnessSurvival, comp_by_cv_and_fitness
+from pymoo.algorithms.soo.nonconvex.ga import (
+    GA,
+    FitnessSurvival,
+    comp_by_cv_and_fitness,
+)
 from pymoo.core.mutation import Mutation
 from pymoo.core.problem import Problem
 from pymoo.operators.crossover.ux import UniformCrossover
@@ -36,16 +40,22 @@ CROSSOVER_PROB = 0.9
 class StaffingProblem(Problem):
     """Tells pymoo what a solution looks like and how to score it."""
 
-    def __init__(self, inst):
+    def __init__(self, inst, fitness=None):
         # One integer variable per slot, from 0 (unfilled) to E, one objective.
-        super().__init__(n_var=inst.n_slots, n_obj=1, xl=0, xu=inst.n_employees, vtype=int)
+        super().__init__(
+            n_var=inst.n_slots, n_obj=1, xl=0, xu=inst.n_employees, vtype=int
+        )
         self.inst = inst
+        self.fitness = (
+            fitness  # None = our fitness; the naive one for the ablation (S7)
+        )
         self.all_f = []  # fitness of every schedule scored, in order
 
     def _evaluate(self, X, out, *args, **kwargs):
         # X holds one schedule per row. Rule violations are already part of f
         # (the penalty), so pymoo needs no separate constraints.
-        f = evaluate_batch(X, self.inst)["f"]
+        fitness = self.fitness or evaluate_batch
+        f = fitness(X, self.inst)["f"]
         self.all_f.extend(f)
         out["F"] = -f[:, None]
 
@@ -100,6 +110,7 @@ def run_ga(
     reassign_prob=REASSIGN_PROB,
     crossover_prob=CROSSOVER_PROB,
     on_generation=None,
+    fitness=None,
 ):
     """Run the GA for exactly `budget` evaluations and return a RunResult.
 
@@ -108,11 +119,17 @@ def run_ga(
 
     on_generation(generation, best_x), if given, is called after every
     generation, for logging.
+
+    fitness is the function the GA maximizes (None = evaluate_batch). Leave it alone except for the
+    naive-fitness ablation (src/naive_fitness.py). The returned
+    metrics always come from the real `evaluate`.
     """
     if budget <= 0 or budget % pop_size != 0:
-        raise ValueError(f"budget ({budget}) must be a multiple of pop_size ({pop_size})")
+        raise ValueError(
+            f"budget ({budget}) must be a multiple of pop_size ({pop_size})"
+        )
 
-    problem = StaffingProblem(inst)
+    problem = StaffingProblem(inst, fitness)
     algorithm = GA(
         pop_size=pop_size,
         sampling=IntegerRandomSampling(),  # initial population: uniform in 0..E

@@ -50,3 +50,24 @@ still go in `DECISIONS.md`.
   them. The baseline starts valid but cannot learn.
 - **Why it matters:** with a demo budget below about 6,000, the GA would lose to this baseline.
   The convergence plots will show the crossing; explain it rather than hide it.
+
+### Landscape (S7): what to say
+
+- **Plateaus are modest.** About 11-14% of random swaps leave fitness unchanged, and roughly
+  half of those (5-9%) are swaps of two slots holding the same person, which change nothing.
+- **The GA ends at a local optimum for single swaps.** From the GA's final schedules, 0 of
+  10,000 swaps improve fitness (0-1 per instance), and 89% make it worse, 76% because the swap
+  creates a double-booking or a day-off assignment. Better schedules may exist, but they are
+  more than one swap away. Crossover is what can still make bigger jumps.
+- **Cost and coverage conflict.** Within the GA's 30 final schedules, more coverage comes with
+  more cost (Spearman rho 0.95-0.97). Across methods it is different: the GA is both cheaper
+  and better covered than the feasible baseline, so it is not just buying coverage.
+
+### Naive-fitness ablation: the result is about cost, not peaks
+
+- The naive GA leaves peak shortfall only slightly worse (see DECISIONS.md, S7). Its clear
+  failure is cost: +32% wages for surplus skill that the business does not need.
+- Its "slots meeting required skill" is higher (0.98 vs 0.94-0.95): a metric that looks better
+  for the naive fitness. Be ready to explain why ours is still preferred: it meets demand where
+  it matters (weighted by d) at a much lower cost, and our fitness says explicitly that surplus
+  is worth less than shortfall.

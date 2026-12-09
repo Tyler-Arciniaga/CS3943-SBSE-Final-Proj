@@ -1,0 +1,9 @@
+instance,start,n_swaps,no_op,equal,better,worse,new_violation,mean_change_when_worse
+ordinary_week,uniform random draws,10000,0.0474,0.1388,0.4353,0.4259,0.289,-1.7489059564747336
+ordinary_week,feasible random draws,10000,0.049,0.1264,0.1038,0.7698,0.6619,-2.250767144783075
+ordinary_week,feasible random final bests,10000,0.0449,0.1282,0.0869,0.7849,0.6524,-2.171379334178044
+ordinary_week,GA final bests,10000,0.0873,0.1103,0.0001,0.8896,0.7601,-2.4371518502037137
+release_week,uniform random draws,10000,0.0474,0.1344,0.4389,0.4267,0.289,-1.745636026902883
+release_week,feasible random draws,10000,0.049,0.1235,0.1052,0.7713,0.6619,-2.2463933688597995
+release_week,feasible random final bests,10000,0.0492,0.1233,0.0828,0.7939,0.6672,-2.185064716544676
+release_week,GA final bests,10000,0.088,0.1107,0.0001,0.8892,0.757,-2.4378056059909947
