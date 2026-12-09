@@ -9,6 +9,8 @@ and the instance files. Writes to results/:
                              in the final GA schedule of every run
 - shortfall_by_demand.csv    share of slots left short, per instance and demand d
 - shortfall_by_demand.png    the same as a bar chart
+- small_budget.csv           GA vs feasible random search at small budgets
+                             (where the GA still loses)
 - instance_analysis.md       numbers and bullet notes for the slides
 
 Key idea used below, the "exchange rate" of the fitness:
@@ -33,11 +35,15 @@ import pandas as pd  # noqa: E402
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from experiments.analyze import markdown_table  # noqa: E402
+from experiments.analyze import markdown_table, overtake_per_seed  # noqa: E402
 from src.fitness import LAMBDA, OVERTIME_THRESHOLD, W_COST, W_COVERAGE, evaluate  # noqa: E402
 from src.instance import load_instance  # noqa: E402
 
 INSTANCES = ["ordinary_week", "release_week"]
+# Budgets (evaluations) for the small-budget comparison. 4,000 is the demo budget
+# planned in spec 3.10; 100,000 is the full experiment budget B.
+SMALL_BUDGETS = [2_000, 4_000, 6_000, 8_000, 10_000, 20_000, 100_000]
+DEMO_BUDGET = 4_000
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 STREAMS = ["incident", "triage", "review", "QA"]
 LEVELS = {"senior": 85, "mid": 65, "junior": 45}  # flat wage per level (DECISIONS.md)
@@ -192,6 +198,80 @@ def analyze_instance(instance, final, checkpoints, best):
     }
 
 
+def small_budget_table(checkpoints, budgets=SMALL_BUDGETS):
+    """GA against feasible random search if the runs had stopped early.
+
+    Uses the best-so-far curves (one checkpoint every 100 evaluations), so
+    "stopping at budget b" = reading each run's best-so-far at checkpoint b.
+    Runs are paired by seed: GA seed s against feasible seed s.
+    """
+    rows = []
+    for instance in INSTANCES:
+        data = checkpoints[checkpoints["instance"] == instance]
+        for budget in budgets:
+            at = data[data["evals"] == budget]
+            if at.empty:  # budget not reached in these runs (e.g. a short test run)
+                continue
+            ga = at[at["method"] == "ga"].set_index("seed")["best_so_far"]
+            feasible = at[at["method"] == "feasible_random"].set_index("seed")["best_so_far"]
+            ga, feasible = ga.align(feasible, join="inner")
+            rows.append({
+                "instance": instance, "budget": budget,
+                "ga_mean": ga.mean(), "feasible_mean": feasible.mean(),
+                "ga_valid_runs": int((ga >= 0).sum()),  # no violations left
+                "ga_ahead_runs": int((ga > feasible).sum()), "runs": len(ga),
+            })  # fmt: skip
+    columns = ["instance", "budget", "ga_mean", "feasible_mean", "ga_valid_runs", "ga_ahead_runs", "runs"]
+    return pd.DataFrame(rows, columns=columns)
+
+
+def small_budget_section(table, checkpoints):
+    """Markdown section: the clearest case where the GA fails (small budgets)."""
+    if DEMO_BUDGET not in set(table["budget"]):  # runs too short to say anything
+        return []
+    lines = [
+        "## Where the search fails: small budgets (`small_budget.csv`)",
+        "",
+        "The GA loses to feasible random search if it is stopped too early. Each row reads every",
+        "run's best-so-far at that budget; GA seed s is compared with feasible seed s.",
+        "`ga_valid_runs` = GA runs whose best schedule has no violations yet.",
+        "",
+        markdown_table(table, {"ga_mean": "{:.4f}", "feasible_mean": "{:.4f}"}),
+        "",
+    ]
+    for instance in INSTANCES:
+        crossings = [c for c in overtake_per_seed(checkpoints, instance) if c is not None]
+        demo = table[(table["instance"] == instance) & (table["budget"] == DEMO_BUDGET)]
+        if not crossings or demo.empty:
+            continue
+        demo = demo.iloc[0]
+        lines.append(
+            f"- **`{instance}`:** the GA gets ahead of the feasible baseline for good after "
+            f"{min(crossings):,} to {max(crossings):,} evaluations (median {np.median(crossings):,.0f}). "
+            f"At the demo budget of {DEMO_BUDGET:,} the GA is ahead in {demo.ga_ahead_runs} of "
+            f"{demo.runs} runs, {demo.ga_valid_runs} of {demo.runs} GA runs are valid, and the mean best "
+            f"f is {demo.ga_mean:.4f} (GA) vs {demo.feasible_mean:.4f} (feasible) "
+            f"(`convergence_{instance}.png`, right panel).")
+    # How much each method still gains between the demo budget and the last checkpoint.
+    demo_rows = table[table["budget"] == DEMO_BUDGET].set_index("instance")
+    last_rows = table[table["budget"] == table["budget"].max()].set_index("instance")
+    feasible_gain = (last_rows["feasible_mean"] - demo_rows["feasible_mean"]).max()
+    ga_gain = (last_rows["ga_mean"] - demo_rows["ga_mean"]).min()
+    lines += [
+        "- **Why:** the GA starts from uniform random schedules. A uniform draw carries about 110",
+        "  violations (about 90 day-off assignments and 20 double-bookings, spec 3.7) at 2 fitness",
+        "  points each. The first few thousand evaluations go into removing them. The feasible baseline",
+        "  builds only valid schedules, so it starts near its final value but cannot learn: from",
+        f"  {DEMO_BUDGET:,} to {table['budget'].max():,} evaluations it gains at most {feasible_gain:.4f},",
+        f"  the GA at least {ga_gain:.4f}.",
+        f"- **For the live demo:** spec 3.10 plans a budget of {DEMO_BUDGET:,}, below every crossing above.",
+        "  Either raise it past the slowest crossing, or say before the run that the GA is still",
+        "  removing violations at that budget and that the plots show the crossing.",
+        "",
+    ]
+    return lines
+
+
 # ---------------------------------------------------------------- outputs
 
 
@@ -283,7 +363,7 @@ def notes(name, a):
     return lines
 
 
-def write_report(path, final, results, by_demand):
+def write_report(path, final, results, by_demand, small_budget, checkpoints):
     ga = final[final["method"] == "ga"].groupby("instance")[METRICS].mean().reset_index()
     o, r = results["ordinary_week"], results["release_week"]
     lines = [
@@ -326,9 +406,9 @@ def write_report(path, final, results, by_demand):
         "  change K, O or the number of empty slots; those move only through crossover and the rare",
         "  reassign mutation. The fixes in the notes below are reassignments, not swaps.",
         "",
-        "## Notes per instance",
-        "",
     ]
+    lines += small_budget_section(small_budget, checkpoints)
+    lines += ["## Notes per instance", ""]
     for name in INSTANCES:
         lines += notes(name, results[name]) + [""]
     lines += [
@@ -336,7 +416,7 @@ def write_report(path, final, results, by_demand):
         "",
         "- `shortfall_by_demand.png`, `convergence_<instance>.png`, `cost_vs_coverage.png`",
         "- `shortfall_slots.csv` (every short slot of every GA run), `final_metrics.csv`,",
-        "  `checkpoints.csv`, `best_schedules.npz`, `landscape_plateau.csv`",
+        "  `checkpoints.csv`, `best_schedules.npz`, `landscape_plateau.csv`, `small_budget.csv`",
     ]
     path.write_text("\n".join(lines) + "\n")
 
@@ -359,8 +439,10 @@ def main(argv=None):
 
     by_demand.to_csv(out / "shortfall_by_demand.csv", index=False)
     slots.to_csv(out / "shortfall_slots.csv", index=False)
+    small_budget = small_budget_table(checkpoints)
+    small_budget.to_csv(out / "small_budget.csv", index=False)
     plot_shortfall_by_demand(by_demand, out / "shortfall_by_demand.png")
-    write_report(out / "instance_analysis.md", final, results, by_demand)
+    write_report(out / "instance_analysis.md", final, results, by_demand, small_budget, checkpoints)
     print(f"wrote instance_analysis.md, shortfall CSVs and figure to {out}")
 
 

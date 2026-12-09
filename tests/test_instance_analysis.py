@@ -61,8 +61,26 @@ def test_main_writes_every_output(tmp_path):
     ai.main(["--results", str(tmp_path)])
 
     for name in ["shortfall_slots.csv", "shortfall_by_demand.csv", "shortfall_by_demand.png",
-                 "instance_analysis.md"]:
+                 "small_budget.csv", "instance_analysis.md"]:
         assert (tmp_path / name).stat().st_size > 0, name
     by_demand = pd.read_csv(tmp_path / "shortfall_by_demand.csv")
     assert set(by_demand["instance"]) == set(ai.INSTANCES)
     assert (by_demand["share_short"].between(0, 1)).all()
+
+
+def test_small_budget_table_reads_checkpoints_by_seed():
+    # Two seeds, one budget. GA beats feasible on seed 0 only; GA seed 1 is invalid.
+    rows = [
+        ("ga", 0, 0.30), ("feasible_random", 0, 0.25),
+        ("ga", 1, -2.0), ("feasible_random", 1, 0.26),
+    ]  # fmt: skip
+    checkpoints = pd.DataFrame(
+        [("release_week", m, s, 4000, f) for m, s, f in rows],
+        columns=["instance", "method", "seed", "evals", "best_so_far"],
+    )
+    table = ai.small_budget_table(checkpoints, budgets=[4000, 8000])
+    assert len(table) == 1  # 8000 is not in the checkpoints, ordinary_week has no data
+    row = table.iloc[0]
+    assert (row.ga_ahead_runs, row.ga_valid_runs, row.runs) == (1, 1, 2)
+    assert row.ga_mean == pytest.approx(-0.85)
+    assert row.feasible_mean == pytest.approx(0.255)

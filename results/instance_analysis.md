@@ -32,6 +32,41 @@ one shortfall point at that demand level (lambda * d * dollars per coverage poin
   change K, O or the number of empty slots; those move only through crossover and the rare
   reassign mutation. The fixes in the notes below are reassignments, not swaps.
 
+## Where the search fails: small budgets (`small_budget.csv`)
+
+The GA loses to feasible random search if it is stopped too early. Each row reads every
+run's best-so-far at that budget; GA seed s is compared with feasible seed s.
+`ga_valid_runs` = GA runs whose best schedule has no violations yet.
+
+| instance | budget | ga_mean | feasible_mean | ga_valid_runs | ga_ahead_runs | runs |
+| --- | --- | --- | --- | --- | --- | --- |
+| ordinary_week | 2000 | -16.5003 | 0.2637 | 0 | 0 | 30 |
+| ordinary_week | 4000 | -0.0169 | 0.2645 | 26 | 0 | 30 |
+| ordinary_week | 6000 | 0.1992 | 0.2650 | 29 | 16 | 30 |
+| ordinary_week | 8000 | 0.2782 | 0.2652 | 30 | 30 | 30 |
+| ordinary_week | 10000 | 0.2879 | 0.2653 | 30 | 30 | 30 |
+| ordinary_week | 20000 | 0.3177 | 0.2657 | 30 | 30 | 30 |
+| ordinary_week | 100000 | 0.3472 | 0.2674 | 30 | 30 | 30 |
+| release_week | 2000 | -17.8952 | 0.2684 | 0 | 0 | 30 |
+| release_week | 4000 | -0.0138 | 0.2689 | 26 | 0 | 30 |
+| release_week | 6000 | 0.2033 | 0.2695 | 29 | 15 | 30 |
+| release_week | 8000 | 0.2833 | 0.2698 | 30 | 30 | 30 |
+| release_week | 10000 | 0.2933 | 0.2699 | 30 | 30 | 30 |
+| release_week | 20000 | 0.3231 | 0.2706 | 30 | 30 | 30 |
+| release_week | 100000 | 0.3519 | 0.2719 | 30 | 30 | 30 |
+
+- **`ordinary_week`:** the GA gets ahead of the feasible baseline for good after 5,000 to 7,000 evaluations (median 6,000). At the demo budget of 4,000 the GA is ahead in 0 of 30 runs, 26 of 30 GA runs are valid, and the mean best f is -0.0169 (GA) vs 0.2645 (feasible) (`convergence_ordinary_week.png`, right panel).
+- **`release_week`:** the GA gets ahead of the feasible baseline for good after 4,500 to 6,900 evaluations (median 6,050). At the demo budget of 4,000 the GA is ahead in 0 of 30 runs, 26 of 30 GA runs are valid, and the mean best f is -0.0138 (GA) vs 0.2689 (feasible) (`convergence_release_week.png`, right panel).
+- **Why:** the GA starts from uniform random schedules. A uniform draw carries about 110
+  violations (about 90 day-off assignments and 20 double-bookings, spec 3.7) at 2 fitness
+  points each. The first few thousand evaluations go into removing them. The feasible baseline
+  builds only valid schedules, so it starts near its final value but cannot learn: from
+  4,000 to 100,000 evaluations it gains at most 0.0031,
+  the GA at least 0.3640.
+- **For the live demo:** spec 3.10 plans a budget of 4,000, below every crossing above.
+  Either raise it past the slowest crossing, or say before the run that the GA is still
+  removing violations at that budget and that the plots show the crossing.
+
 ## Notes per instance
 
 ### `ordinary_week`
@@ -54,4 +89,4 @@ one shortfall point at that demand level (lambda * d * dollars per coverage poin
 
 - `shortfall_by_demand.png`, `convergence_<instance>.png`, `cost_vs_coverage.png`
 - `shortfall_slots.csv` (every short slot of every GA run), `final_metrics.csv`,
-  `checkpoints.csv`, `best_schedules.npz`, `landscape_plateau.csv`
+  `checkpoints.csv`, `best_schedules.npz`, `landscape_plateau.csv`, `small_budget.csv`
