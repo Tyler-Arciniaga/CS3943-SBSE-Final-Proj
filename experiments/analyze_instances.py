@@ -41,9 +41,10 @@ from src.instance import load_instance  # noqa: E402
 
 INSTANCES = ["ordinary_week", "release_week"]
 # Budgets (evaluations) for the small-budget comparison. 4,000 is the demo budget
-# planned in spec 3.10; 100,000 is the full experiment budget B.
+# first planned in spec 3.10; 100,000 is the full experiment budget B.
 SMALL_BUDGETS = [2_000, 4_000, 6_000, 8_000, 10_000, 20_000, 100_000]
 DEMO_BUDGET = 4_000
+LIVE_BUDGET = 8_000  # the budget demo.py actually uses (S9)
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 STREAMS = ["incident", "triage", "review", "QA"]
 LEVELS = {"senior": 85, "mid": 65, "junior": 45}  # flat wage per level (DECISIONS.md)
@@ -255,6 +256,8 @@ def small_budget_section(table, checkpoints):
     # How much each method still gains between the demo budget and the last checkpoint.
     demo_rows = table[table["budget"] == DEMO_BUDGET].set_index("instance")
     last_rows = table[table["budget"] == table["budget"].max()].set_index("instance")
+    live = table[table["budget"] == LIVE_BUDGET]
+    live_ahead = ", ".join(f"{r.ga_ahead_runs} of {r.runs} runs on `{r.instance}`" for r in live.itertuples())
     feasible_gain = (last_rows["feasible_mean"] - demo_rows["feasible_mean"]).max()
     ga_gain = (last_rows["ga_mean"] - demo_rows["ga_mean"]).min()
     lines += [
@@ -264,9 +267,8 @@ def small_budget_section(table, checkpoints):
         "  builds only valid schedules, so it starts near its final value but cannot learn: from",
         f"  {DEMO_BUDGET:,} to {table['budget'].max():,} evaluations it gains at most {feasible_gain:.4f},",
         f"  the GA at least {ga_gain:.4f}.",
-        f"- **For the live demo:** spec 3.10 plans a budget of {DEMO_BUDGET:,}, below every crossing above.",
-        "  Either raise it past the slowest crossing, or say before the run that the GA is still",
-        "  removing violations at that budget and that the plots show the crossing.",
+        f"- **For the live demo:** spec 3.10 planned a budget of {DEMO_BUDGET:,}, below every crossing above.",
+        f"  `demo.py` uses {LIVE_BUDGET:,} instead, where the GA is ahead in {live_ahead} (DECISIONS.md, S9).",
         "",
     ]
     return lines

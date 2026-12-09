@@ -186,3 +186,21 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   reading aid, not a change to the fitness.
 - Convergence speed: evaluations until the best-so-far reaches 95% and 99% of the run's final f.
   Only defined for runs whose final f is positive (all 60 real GA runs).
+
+## S9 live demo choices (2026-12-09)
+
+- **Budget 8,000 instead of the spec's 4,000** (spec 3.10). Why: at 4,000 the GA is behind the
+  feasible random baseline in 30 of 30 seeds on both instances, because it is still removing
+  violations; it gets ahead for good between 4,500 and 7,000 evaluations
+  (`instance_analysis.md`, "Where the search fails: small budgets"). At 8,000 it is ahead in
+  30 of 30 seeds on both instances. Owner's decision.
+- The demo also runs the feasible random baseline with the same budget and seed and prints both
+  side by side, plus the full-experiment GA mean from `results/final_metrics.csv` as a reference.
+  Why: at 8,000 the GA's lead comes mostly from lower cost; its coverage is still far from the
+  100,000-evaluation result (seed 1 on `release_week`: C = -838 and 13 unfilled slots, against a
+  full-run mean of C = 57 and 0.5 unfilled).
+- `--pace` (default 0.13 s) pauses after each printed generation so the log can be followed live.
+  The search itself takes about 2 s; with pauses the run takes about 25 s, as spec 3.10 asks. The
+  printed search time excludes the pauses. `--pace 0` turns them off.
+- Fallback output: `results/demo/demo_release_week_seed1.txt` and `.png`, from
+  `python demo.py` (defaults: `release_week`, seed 1, budget 8,000).

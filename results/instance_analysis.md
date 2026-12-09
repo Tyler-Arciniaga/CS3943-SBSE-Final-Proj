@@ -63,9 +63,8 @@ run's best-so-far at that budget; GA seed s is compared with feasible seed s.
   builds only valid schedules, so it starts near its final value but cannot learn: from
   4,000 to 100,000 evaluations it gains at most 0.0031,
   the GA at least 0.3640.
-- **For the live demo:** spec 3.10 plans a budget of 4,000, below every crossing above.
-  Either raise it past the slowest crossing, or say before the run that the GA is still
-  removing violations at that budget and that the plots show the crossing.
+- **For the live demo:** spec 3.10 planned a budget of 4,000, below every crossing above.
+  `demo.py` uses 8,000 instead, where the GA is ahead in 30 of 30 runs on `ordinary_week`, 30 of 30 runs on `release_week` (DECISIONS.md, S9).
 
 ## Notes per instance
 
