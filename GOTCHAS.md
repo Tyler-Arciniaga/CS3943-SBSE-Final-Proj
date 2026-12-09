@@ -40,6 +40,18 @@ still go in `DECISIONS.md`.
   far below 40, so the overtime term is inactive unless a schedule leans heavily on a few people.
 - **Why it matters:** the real trade-off in these results is coverage against cost. Do not present
   overtime as a conflict the GA resolved.
+- **Update (S8):** the GA's final schedules *do* lean on a few people. Employee #9 (mid, $65,
+  incident skill 4) works exactly 40 h in 26-27 of 30 runs, and no run goes past 40. So `O` is 0
+  because the GA stops right at the threshold: the overtime term acts as a cap. Say "overtime
+  limits how much the cheapest skilled people are used", not "overtime is irrelevant".
+
+### Remaining shortfall is a fitness trade-off, not a search failure (S8)
+
+- Slot 107 (Wed, QA, r = 4, d = 1) is short in all 30 runs on both instances: only senior #3
+  ($85) can meet it, and putting #3 there lowers f. At d = 1 a shortfall point is worth only
+  about $20-23 of wages under these weights, less than the $40 senior premium.
+- If asked "why doesn't the GA fix it?": the fitness says it is not worth it. Raising lambda or
+  the coverage weight would change that; the search is doing what the objective asks.
 
 ### The feasible baseline leads the GA for the first ~6,000 evaluations
 

@@ -170,3 +170,19 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   the naive GA spends about $25,660 vs $19,460 (+32%) to buy surplus skill, because the naive
   coverage term rewards surplus as much as it punishes shortfall, and its narrower normalization
   range lets coverage outweigh cost. Report it this way; do not claim a large peak-shortfall effect.
+
+## S8 instance-level analysis choices (2026-12-08)
+
+- What: the spec asks for notes on "one instance where the GA wins by a lot and one where it is
+  closest or weakest". With only two instances, and A12 = 1.0 on both, S8 instead compares
+  `ordinary_week` with `release_week` and explains, per instance, where the GA leaves shortfall
+  and why. Owner's choice, for simplicity and speed. "Failed" here means partial: what the GA
+  leaves unmet, not a loss to the baselines.
+- Uses only existing S5 outputs (no new runs): `experiments/analyze_instances.py` writes
+  `results/instance_analysis.md`, `shortfall_slots.csv`, `shortfall_by_demand.csv/.png`. The
+  bullet notes are generated from the data, so rerunning keeps them in sync.
+- Added an "exchange rate" view of the fitness: one coverage point weighs as much as
+  (0.6 / C_range) / (0.3 / K_max) dollars of wages ($7.56 ordinary, $6.77 release). It is a
+  reading aid, not a change to the fitness.
+- Convergence speed: evaluations until the best-so-far reaches 95% and 99% of the run's final f.
+  Only defined for runs whose final f is positive (all 60 real GA runs).
