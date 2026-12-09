@@ -126,3 +126,21 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   `instance/method/seed`), for S7 (plateau sampling around GA final bests) and S8.
 - Resume works through one file per finished run in `results/runs/`, written atomically. A run
   file recorded with a different budget stops the script instead of mixing budgets.
+
+## S6 analysis choices not fixed by the spec (2026-12-07)
+
+- Three Mann-Whitney tests per instance, not one: GA vs uniform random, GA vs feasible random,
+  feasible random vs uniform random. Why: there are three methods (S5). Effect: p-values are
+  also reported Bonferroni-corrected (multiplied by 3); every test stays significant
+  (p = 9.1e-11 after correction, the smallest possible with 30 vs 30 and no overlap).
+- Added the Vargha-Delaney A12 effect size (standard in SBSE) next to each p-value, because a
+  p-value only says a difference exists, not how large. A12 = 1.0 in all six tests: every GA run
+  beat every run of both baselines.
+- Convergence band = mean ± 1 std over the 30 seeds. Each convergence figure has two panels:
+  full range (linear x) and a zoom on valid schedules (log x), since uniform random search sits
+  about 150 below the others and would hide the GA vs feasible-baseline gap.
+- `final_fitness.png` (one dot per run) shows only the GA and the feasible baseline, for the same
+  reason. Uniform random numbers are in the comparison table.
+- The GA-overtakes-feasible point is reported two ways: on the mean curves (6,300 evaluations on
+  both instances, set by the slowest GA run to become valid) and run by run with the same seed
+  (median about 6,000, range 4,500 to 7,000).

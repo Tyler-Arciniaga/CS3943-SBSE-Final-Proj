@@ -143,7 +143,9 @@ def check_counts(final, instances, methods, n_seeds):
     for name in instances:
         for method in methods:
             have = counts.get((name, method), 0)
-            assert have == n_seeds, f"{name} / {method}: {have} runs, expected {n_seeds}"
+            assert have == n_seeds, (
+                f"{name} / {method}: {have} runs, expected {n_seeds}"
+            )
     assert final["n_evals"].nunique() == 1, "methods used different budgets"
     return counts
 
@@ -151,9 +153,13 @@ def check_counts(final, instances, methods, n_seeds):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--budget", type=int, default=BUDGET)
-    parser.add_argument("--seeds", type=int, default=len(SEEDS), help="use seeds 0..n-1")
+    parser.add_argument(
+        "--seeds", type=int, default=len(SEEDS), help="use seeds 0..n-1"
+    )
     parser.add_argument("--instances", nargs="+", default=INSTANCES)
-    parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
+    parser.add_argument(
+        "--methods", nargs="+", default=list(METHODS), choices=list(METHODS)
+    )
     parser.add_argument("--out", type=Path, default=ROOT / "results")
     args = parser.parse_args(argv)
     seeds = list(range(args.seeds))
@@ -167,10 +173,14 @@ def main(argv=None):
             f.write(line + "\n")
 
     start = time.time()
-    log(f"--- start {time.strftime('%Y-%m-%d %H:%M:%S')}  budget {args.budget}  seeds 0-{seeds[-1]}")
+    log(
+        f"--- start {time.strftime('%Y-%m-%d %H:%M:%S')}  budget {args.budget}  seeds 0-{seeds[-1]}"
+    )
     run_all(args.out, args.instances, args.methods, seeds, args.budget, log)
 
-    final, checkpoints, schedules = collect(args.out, args.instances, args.methods, seeds)
+    final, checkpoints, schedules = collect(
+        args.out, args.instances, args.methods, seeds
+    )
     final.to_csv(args.out / "final_metrics.csv", index=False)
     checkpoints.to_csv(args.out / "checkpoints.csv", index=False)
     np.savez_compressed(args.out / "best_schedules.npz", **schedules)
