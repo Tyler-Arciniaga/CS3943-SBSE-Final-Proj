@@ -204,3 +204,18 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   printed search time excludes the pauses. `--pace 0` turns them off.
 - Fallback output: `results/demo/demo_release_week_seed1.txt` and `.png`, from
   `python demo.py` (defaults: `release_week`, seed 1, budget 8,000).
+
+## Generated summaries hold numbers only (2026-12-12)
+
+- What: `analyze.py` and `analyze_instances.py` no longer write interpretation into
+  `results/*.md`. Every sentence that stated a conclusion is now a table of numbers;
+  definitions (what a column means) stay. The interpretation moved to three hand-written
+  files in `reports/`, each opening with a Source block listing the default configuration and
+  the result files it relies on. Why: the generated prose filled in numbers but its conclusions
+  were fixed text, so a rerun with other settings could produce a file that contradicts itself.
+  Effect: no result changes (all CSVs and figures regenerate identical). New output
+  `results/overtake.csv` (when the GA gets ahead of the feasible baseline, previously only in
+  prose).
+- `analyze_instances.py` now reads the wage per level from `data/generate_instances.py`
+  (`LEVELS`) instead of its own hardcoded copy, so changing the generator's wages cannot break it.
+

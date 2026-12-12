@@ -1,0 +1,3 @@
+instance,mean_curve_ahead_from,runs_ahead,runs,per_run_min,per_run_median,per_run_max
+ordinary_week,6300,30,30,5000,6000.0,7000
+release_week,6300,30,30,4500,6050.0,6900

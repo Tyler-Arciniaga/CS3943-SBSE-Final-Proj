@@ -13,8 +13,8 @@ What it does:
 
 Budget 8,000 (not 4,000 as first planned in spec 3.10): below about 7,000
 evaluations the GA can still be behind the feasible baseline, because its first
-few thousand evaluations go into removing rule violations (instance_analysis.md,
-"Where the search fails: small budgets"). At 8,000 it is ahead in all 30 seeds.
+few thousand evaluations go into removing rule violations (results/small_budget.csv;
+reports/instance_interpretation.md, "Where the search fails outright: small budgets"). At 8,000 it is ahead in all 30 seeds.
 
 --pace adds a short pause after each printed generation so the audience can follow
 the log. It only slows the printing; the search and its result are unchanged, and

@@ -179,6 +179,6 @@ shortfall at peak (d = 3)             8               11
 
 The GA is ahead of the feasible baseline for good from 6,000 evaluations on.
 Full experiment for comparison (100,000 evaluations, 30 seeds, GA mean): f 0.3519, C 57, K $19,459, unfilled 0.5, slots meeting skill 93.9%.
-Search time: GA 2.2 s, feasible random search 0.3 s (printing pauses not counted).
+Search time: GA 2.5 s, feasible random search 0.4 s (printing pauses not counted).
 Saved convergence plot: results/demo/demo_release_week_seed1.png
 Saved this log:         results/demo/demo_release_week_seed1.txt

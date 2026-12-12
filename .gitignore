@@ -20,3 +20,6 @@ __pycache__/
 # the combined CSVs and best_schedules.npz are committed instead
 results/runs/
 results/ablation/runs/
+
+# Output of the README quick check
+results/quick/

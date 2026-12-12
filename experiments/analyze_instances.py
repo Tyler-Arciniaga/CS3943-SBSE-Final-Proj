@@ -10,8 +10,9 @@ and the instance files. Writes to results/:
 - shortfall_by_demand.csv    share of slots left short, per instance and demand d
 - shortfall_by_demand.png    the same as a bar chart
 - small_budget.csv           GA vs feasible random search at small budgets
-                             (where the GA still loses)
-- instance_analysis.md       numbers and bullet notes for the slides
+- instance_analysis.md       the numbers above and per-instance facts, as tables.
+                             Numbers only: the interpretation is in
+                             reports/instance_interpretation.md.
 
 Key idea used below, the "exchange rate" of the fitness:
 f = 0.6 * C_norm - 0.3 * K_norm - ... means one coverage point (one unit of C) is
@@ -35,7 +36,8 @@ import pandas as pd  # noqa: E402
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from experiments.analyze import markdown_table, overtake_per_seed  # noqa: E402
+from data.generate_instances import LEVELS  # noqa: E402
+from experiments.analyze import markdown_table  # noqa: E402
 from src.fitness import LAMBDA, OVERTIME_THRESHOLD, W_COST, W_COVERAGE, evaluate  # noqa: E402
 from src.instance import load_instance  # noqa: E402
 
@@ -44,10 +46,10 @@ INSTANCES = ["ordinary_week", "release_week"]
 # first planned in spec 3.10; 100,000 is the full experiment budget B.
 SMALL_BUDGETS = [2_000, 4_000, 6_000, 8_000, 10_000, 20_000, 100_000]
 DEMO_BUDGET = 4_000
-LIVE_BUDGET = 8_000  # the budget demo.py actually uses (S9)
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 STREAMS = ["incident", "triage", "review", "QA"]
-LEVELS = {"senior": 85, "mid": 65, "junior": 45}  # flat wage per level (DECISIONS.md)
+# Wage per seniority level, read from the generator so there is one source of truth.
+WAGE_OF = {level: config["wage"] for level, config in LEVELS.items()}
 # One color per instance: slots 4 and 5 of the reference palette, so they do not
 # clash with the method colors (slots 1-3) used in the other figures.
 INSTANCE_COLORS = {"ordinary_week": "#f2a600", "release_week": "#ee7fac"}
@@ -183,10 +185,10 @@ def analyze_instance(instance, final, checkpoints, best):
         })  # fmt: skip
 
     hours = hours_table(schedules, inst)
-    level_of = {e: lvl for lvl, w in LEVELS.items() for e in range(1, inst.n_employees + 1)
+    level_of = {e: lvl for lvl, w in WAGE_OF.items() for e in range(1, inst.n_employees + 1)
                 if inst.wage[e] == w}  # fmt: skip
     mean_hours_by_level = {lvl: hours[:, [e - 1 for e in level_of if level_of[e] == lvl]].mean()
-                           for lvl in LEVELS}  # fmt: skip
+                           for lvl in WAGE_OF}  # fmt: skip
     at_cap = (hours == OVERTIME_THRESHOLD).sum(axis=0)  # runs where employee e has exactly 40 h
 
     return {
@@ -226,51 +228,38 @@ def small_budget_table(checkpoints, budgets=SMALL_BUDGETS):
     return pd.DataFrame(rows, columns=columns)
 
 
-def small_budget_section(table, checkpoints):
-    """Markdown section: the clearest case where the GA fails (small budgets)."""
-    if DEMO_BUDGET not in set(table["budget"]):  # runs too short to say anything
+def small_budget_section(table):
+    """Markdown section: GA against feasible random search at small budgets."""
+    if table.empty:  # runs too short to say anything
         return []
     lines = [
-        "## Where the search fails: small budgets (`small_budget.csv`)",
+        "## Small budgets: GA vs feasible random search (`small_budget.csv`)",
         "",
-        "The GA loses to feasible random search if it is stopped too early. Each row reads every",
-        "run's best-so-far at that budget; GA seed s is compared with feasible seed s.",
-        "`ga_valid_runs` = GA runs whose best schedule has no violations yet.",
+        "Each row reads every run's best-so-far at that budget; GA seed s is compared with",
+        "feasible seed s. `ga_valid_runs` = GA runs whose best schedule has no violations yet;",
+        "`ga_ahead_runs` = runs where the GA's best f is higher than the feasible baseline's.",
+        "The checkpoint after which the GA stays ahead is in `overtake.csv` (from `analyze.py`).",
         "",
         markdown_table(table, {"ga_mean": "{:.4f}", "feasible_mean": "{:.4f}"}),
         "",
     ]
-    for instance in INSTANCES:
-        crossings = [c for c in overtake_per_seed(checkpoints, instance) if c is not None]
-        demo = table[(table["instance"] == instance) & (table["budget"] == DEMO_BUDGET)]
-        if not crossings or demo.empty:
-            continue
-        demo = demo.iloc[0]
-        lines.append(
-            f"- **`{instance}`:** the GA gets ahead of the feasible baseline for good after "
-            f"{min(crossings):,} to {max(crossings):,} evaluations (median {np.median(crossings):,.0f}). "
-            f"At the demo budget of {DEMO_BUDGET:,} the GA is ahead in {demo.ga_ahead_runs} of "
-            f"{demo.runs} runs, {demo.ga_valid_runs} of {demo.runs} GA runs are valid, and the mean best "
-            f"f is {demo.ga_mean:.4f} (GA) vs {demo.feasible_mean:.4f} (feasible) "
-            f"(`convergence_{instance}.png`, right panel).")
     # How much each method still gains between the demo budget and the last checkpoint.
-    demo_rows = table[table["budget"] == DEMO_BUDGET].set_index("instance")
-    last_rows = table[table["budget"] == table["budget"].max()].set_index("instance")
-    live = table[table["budget"] == LIVE_BUDGET]
-    live_ahead = ", ".join(f"{r.ga_ahead_runs} of {r.runs} runs on `{r.instance}`" for r in live.itertuples())
-    feasible_gain = (last_rows["feasible_mean"] - demo_rows["feasible_mean"]).max()
-    ga_gain = (last_rows["ga_mean"] - demo_rows["ga_mean"]).min()
-    lines += [
-        "- **Why:** the GA starts from uniform random schedules. A uniform draw carries about 110",
-        "  violations (about 90 day-off assignments and 20 double-bookings, spec 3.7) at 2 fitness",
-        "  points each. The first few thousand evaluations go into removing them. The feasible baseline",
-        "  builds only valid schedules, so it starts near its final value but cannot learn: from",
-        f"  {DEMO_BUDGET:,} to {table['budget'].max():,} evaluations it gains at most {feasible_gain:.4f},",
-        f"  the GA at least {ga_gain:.4f}.",
-        f"- **For the live demo:** spec 3.10 planned a budget of {DEMO_BUDGET:,}, below every crossing above.",
-        f"  `demo.py` uses {LIVE_BUDGET:,} instead, where the GA is ahead in {live_ahead} (DECISIONS.md, S9).",
-        "",
-    ]
+    first, last = DEMO_BUDGET, table["budget"].max()
+    if first in set(table["budget"]) and last > first:
+        start = table[table["budget"] == first].set_index("instance")
+        end = table[table["budget"] == last].set_index("instance")
+        gains = pd.DataFrame({
+            "instance": start.index, "from_budget": first, "to_budget": last,
+            "ga_gain": (end["ga_mean"] - start["ga_mean"]).to_numpy(),
+            "feasible_gain": (end["feasible_mean"] - start["feasible_mean"]).to_numpy(),
+        })  # fmt: skip
+        lines += [
+            f"Gain in mean best f between {first:,} evaluations (the demo budget first planned",
+            "in spec 3.10) and the last checkpoint:",
+            "",
+            markdown_table(gains, {"ga_gain": "{:.4f}", "feasible_gain": "{:.4f}"}),
+            "",
+        ]
     return lines
 
 
@@ -298,83 +287,129 @@ def plot_shortfall_by_demand(by_demand, path):
 
 
 def employee_label(inst, e):
-    level = {w: lvl for lvl, w in LEVELS.items()}[int(inst.wage[e])]
+    level = {w: lvl for lvl, w in WAGE_OF.items()}[int(inst.wage[e])]
     return f"#{e} ({level}, ${int(inst.wage[e])})"
 
 
-def notes(name, a):
-    """Two to four data-backed bullets per instance, for the slides."""
+def facts_table(pairs):
+    """Two-column markdown table from (item, value) pairs."""
+    return markdown_table(pd.DataFrame(pairs, columns=["item", "value"]), {})
+
+
+def instance_facts(name, a):
+    """Numbers per instance, as tables. No interpretation (see reports/)."""
     inst, runs, conv = a["inst"], a["runs"], a["conv"]
-    dem = a["by_demand"].set_index("d")
     slot = a["top_slot"]
-    capable = capable_employees(inst, slot)
     holders = a["short"][a["short"]["slot"] == slot]["employee"].value_counts()
     worst, best = runs.iloc[0], runs.iloc[-1]
     busiest = int(np.argmax(a["at_cap"])) + 1
-    lines = [f"### `{name}`", ""]
+    by_place = pd.DataFrame({
+        "day": DAYS, "shortfall_per_run": a["by_day"].to_numpy(),
+    })  # fmt: skip
+    by_stream = pd.DataFrame({
+        "stream": STREAMS, "shortfall_per_run": a["by_stream"].to_numpy(),
+    })  # fmt: skip
+    incident = a["incident"].assign(
+        capable_available=lambda t: t["capable_available"].apply(
+            lambda es: ", ".join(employee_label(inst, e) for e in es) or "nobody"))
+    hours = pd.DataFrame({
+        "level": list(a["hours_by_level"]), "wage": [WAGE_OF[lvl] for lvl in a["hours_by_level"]],
+        "mean_hours_per_person": list(a["hours_by_level"].values()),
+    })  # fmt: skip
+    seeds = pd.DataFrame([
+        {"run": "lowest f", "seed": int(worst.seed), "f": worst.f, "C": worst.C, "K": worst.K,
+         "unfilled": worst.unfilled},
+        {"run": "highest f", "seed": int(best.seed), "f": best.f, "C": best.C, "K": best.K,
+         "unfilled": best.unfilled},
+    ])  # fmt: skip
+    fix = (
+        [("cheapest capable employee free that hour, in the highest-f run",
+          employee_label(inst, a["fix_employee"])),
+         ("change in f if they are put there", f"{a['fix_delta']:+.5f}")]
+        if a["fix_employee"] else
+        [("cheapest capable employee free that hour, in the highest-f run", "nobody")]
+    )  # fmt: skip
+    return [
+        f"### `{name}`",
+        "",
+        "Fitness exchange rate and wages (see the definition at the top of this file):",
+        "",
+        facts_table([
+            ("wage dollars per coverage point", f"{a['rate']:.2f}"),
+            *[(f"wage of a {lvl}", f"${w}") for lvl, w in WAGE_OF.items()],
+        ]),
+        "",
+        "Shortfall points per run, by day and by stream:",
+        "",
+        markdown_table(by_place, {"shortfall_per_run": "{:.2f}"}),
+        "",
+        markdown_table(by_stream, {"shortfall_per_run": "{:.2f}"}),
+        "",
+        "The slot left short in the most runs (`capable` = available that day with skill >= r):",
+        "",
+        facts_table([
+            ("slot", slot),
+            ("day, hour, stream", f"{DAYS[inst.day[slot]]}, hour {inst.hour[slot]}, "
+                                  f"{STREAMS[inst.stream[slot]]}"),
+            ("r, d", f"{inst.r[slot]}, {inst.d[slot]}"),
+            ("runs where it is short", f"{a['top_slot_runs']} of {len(runs)}"),
+            ("capable employees that day",
+             ", ".join(employee_label(inst, e) for e in capable_employees(inst, slot)) or "nobody"),
+            ("who the GA puts there (runs)",
+             ", ".join(f"{employee_label(inst, e)}: {n}" for e, n in holders.items())),
+            ("highest-f run (seed)", a["best_seed"]),
+            *fix,
+        ]),
+        "",
+        f"Incident response (stream 0): {sum(inst.skill[1:, 0] >= 4)} employees have incident "
+        "skill >= 4. Per day:",
+        "",
+        markdown_table(incident, {"shortfall_per_run": "{:.2f}"}),
+        "",
+        "Hours worked in the final schedules:",
+        "",
+        markdown_table(hours, {"mean_hours_per_person": "{:.1f}"}),
+        "",
+        facts_table([
+            ("overtime threshold (h)", OVERTIME_THRESHOLD),
+            (f"employee most often at exactly {OVERTIME_THRESHOLD} h", employee_label(inst, busiest)),
+            ("their incident skill", int(inst.skill[busiest, 0])),
+            (f"runs where they have exactly {OVERTIME_THRESHOLD} h", f"{a['at_cap'][busiest - 1]} of {len(runs)}"),
+            ("most hours of any employee in any run", a["max_hours"]),
+        ]),
+        "",
+        "Spread across seeds and convergence (evaluations, median over runs unless noted):",
+        "",
+        markdown_table(seeds, {"f": "{:.4f}", "C": "{:.0f}", "K": "{:,.0f}", "unfilled": "{:.0f}"}),
+        "",
+        facts_table([
+            ("evaluations until no violations, median", f"{conv['valid'].median():,.0f}"),
+            ("evaluations until no violations, max", f"{conv['valid'].max():,.0f}"),
+            ("evaluations until 95% of final f", f"{conv['95%'].median():,.0f}"),
+            ("evaluations until 99% of final f", f"{conv['99%'].median():,.0f}"),
+            ("evaluations until the last improvement", f"{conv['last_gain'].median():,.0f}"),
+        ]),
+        "",
+    ]
 
-    share = ", ".join(f"d = {d}: {100 * row.share_short:.1f}%" for d, row in dem.iterrows())
-    worth = ", ".join(f"d = {d}: ${row.shortfall_point_worth_usd:.0f}" for d, row in dem.iterrows())
-    lines.append(
-        f"- **Shortfall is left where demand is low.** {a['short'].shape[0] / len(runs):.1f} slots per run "
-        f"stay below their required skill; share of slots left short by demand: {share} "
-        f"(`shortfall_by_demand.png`). Reason: one shortfall point is worth {worth} of wages in "
-        f"this fitness ({a['rate']:.2f} $ per coverage point), while a mid costs $20 and a senior "
-        f"$40 more per hour than a junior. Fixing a d = 1 shortfall with a senior does not pay.")
-    lines.append(
-        f"- **One concrete slot:** slot {slot} ({DAYS[inst.day[slot]]} hour {inst.hour[slot]}, "
-        f"{STREAMS[inst.stream[slot]]}, r = {inst.r[slot]}, d = {inst.d[slot]}) is short in "
-        f"{a['top_slot_runs']} of {len(runs)} runs. Only "
-        f"{', '.join(employee_label(inst, e) for e in capable) or 'nobody'} can meet r that day; the GA "
-        f"puts {', '.join(f'{employee_label(inst, e)} in {n} runs' for e, n in holders.items())}. "
-        + (f"Putting {employee_label(inst, a['fix_employee'])} there in the best run changes f by "
-           f"{a['fix_delta']:+.5f}, so the GA is right not to make this move: the fitness itself says this shortfall is not worth $40 an hour."
-           if a["fix_employee"] else "Nobody capable is free that hour in the best run."))
-    inc = a["incident"]
-    one_person = inc[inc["capable_available"].apply(len) <= 1]
-    top_day = inc.loc[inc["shortfall_per_run"].idxmax()]
-    if len(one_person):
-        day = one_person.iloc[0]
-        n_strong = sum(1 for e in range(1, inst.n_employees + 1) if inst.skill[e, 0] >= 4)
-        if top_day["day"] == day["day"]:
-            ending = ", the most of any day."
-        else:
-            ending = f"; the day with the most is {top_day['day']} ({top_day['shortfall_per_run']:.1f})."
-        lines.append(
-            f"- **Skill scarcity in incident response.** Only {n_strong} "
-            f"employees have incident skill >= 4. On {day['day']} {day['slots_r>=4']} incident slots need r >= 4 and only "
-            f"{', '.join(employee_label(inst, e) for e in day['capable_available'])} is available; "
-            f"incident is the stream with the most shortfall ({a['by_stream']['incident']:.1f} points per run of "
-            f"{a['by_stream'].sum():.1f}). {day['day']} has {day['shortfall_per_run']:.1f} incident shortfall "
-            f"points per run{ending}")
-    lines.append(
-        f"- **Cheap people first, up to the overtime line.** Mean hours per person: "
-        + ", ".join(f"{lvl} {h:.1f}" for lvl, h in a["hours_by_level"].items())
-        + f". {employee_label(inst, busiest)}, incident skill {inst.skill[busiest, 0]}, has exactly "
-        f"{OVERTIME_THRESHOLD} h in {a['at_cap'][busiest - 1]} of {len(runs)} runs and no run goes above "
-        f"{a['max_hours']} h: overtime O is 0 because the GA stops at the threshold, not because it never binds.")
-    lines.append(
-        f"- **Spread across seeds and convergence.** f ranges {worst.f:.4f} (seed {int(worst.seed)}: "
-        f"C = {worst.C:.0f}, K = ${worst.K:,.0f}, {worst.unfilled:.0f} unfilled) to {best.f:.4f} "
-        f"(seed {int(best.seed)}: C = {best.C:.0f}, K = ${best.K:,.0f}). Coverage differs a lot while f "
-        f"barely does: the runs sit at different points of the cost-coverage trade-off "
-        f"(`cost_vs_coverage.png`). Median evaluations to no violations {conv['valid'].median():,.0f} "
-        f"(max {conv['valid'].max():,.0f}), to 95% of final f {conv['95%'].median():,.0f}, to 99% "
-        f"{conv['99%'].median():,.0f}; last improvement at {conv['last_gain'].median():,.0f} of 100,000 "
-        f"(`convergence_{name}.png`).")
-    return lines
 
-
-def write_report(path, final, results, by_demand, small_budget, checkpoints):
+def write_report(path, final, results, by_demand, small_budget):
     ga = final[final["method"] == "ga"].groupby("instance")[METRICS].mean().reset_index()
-    o, r = results["ordinary_week"], results["release_week"]
+    n_runs = final[final["method"] == "ga"].groupby("instance").size().max()
+    budget = final.loc[final["method"] == "ga", "budget"].max()
     lines = [
         "# S8 instance-level analysis",
         "",
         "Generated by `experiments/analyze_instances.py`. Rerun it instead of editing.",
-        "All numbers are from the GA's final best schedules (30 runs per instance, B = 100,000).",
+        f"All numbers are from the GA's final best schedules ({n_runs} runs per instance,",
+        f"B = {budget:,}) unless a section says otherwise. Numbers only. The interpretation,",
+        "written for the default configuration, is in `reports/instance_interpretation.md`.",
         "",
-        "## GA final schedules, both instances (means over 30 runs)",
+        "Exchange rate of the fitness: f = 0.6 * C_norm - 0.3 * K_norm - ..., so one coverage",
+        "point weighs as much in f as (0.6 / (C_best - C_worst)) / (0.3 / K_max) wage dollars.",
+        "One shortfall point at demand d costs lambda * d coverage points.",
+        "",
+        "## GA final schedules, both instances (means over runs)",
         "",
         markdown_table(ga, {"f": "{:.4f}", "C": "{:.1f}", "K": "{:,.0f}", "O": "{:.1f}",
                             "V_double": "{:.2f}", "V_avail": "{:.2f}", "unfilled": "{:.2f}",
@@ -382,43 +417,24 @@ def write_report(path, final, results, by_demand, small_budget, checkpoints):
         "",
         "## Shortfall by demand level (`shortfall_by_demand.csv`, `shortfall_by_demand.png`)",
         "",
+        "`short_per_run` = slots left below the required skill (or empty), mean per run.",
         "`shortfall_point_worth_usd` = wage dollars that weigh the same in f as removing",
         "one shortfall point at that demand level (lambda * d * dollars per coverage point).",
         "",
         markdown_table(by_demand, {"short_per_run": "{:.2f}", "share_short": "{:.4f}",
                                    "shortfall_point_worth_usd": "{:.1f}"}),
         "",
-        "## Comparing the two instances",
-        "",
-        f"- **Release week leaves more shortfall, but not at the peak.** "
-        f"{len(r['short']) / 30:.1f} short slots per run vs {len(o['short']) / 30:.1f} on the ordinary "
-        f"week (C {ga.set_index('instance').loc['release_week', 'C']:.1f} vs "
-        f"{ga.set_index('instance').loc['ordinary_week', 'C']:.1f}), yet peak (d = 3) shortfall is "
-        f"{ga.set_index('instance').loc['release_week', 'peak_shortfall']:.2f} points per run. "
-        f"Friday, the release day, has {r['by_day']['Fri']:.2f} shortfall points per run vs "
-        f"{o['by_day']['Fri']:.2f} on the ordinary week: the demand weighting moves the shortfall away "
-        f"from the deadline.",
-        f"- **Likely cause of the extra shortfall: normalization.** The release week's coverage range "
-        f"C_best - C_worst is larger (its C_worst counts d), so one coverage point is worth "
-        f"${r['rate']:.2f} of wages vs ${o['rate']:.2f} on the ordinary week. A d = 1 shortfall point is then "
-        f"worth ${LAMBDA * r['rate']:.1f} vs ${LAMBDA * o['rate']:.1f}, right at the $20 junior-to-mid wage step, so "
-        f"upgrades that pay off on the ordinary week barely do on the release week.",
-        "- **Search limits (from S4 and S7).** From the GA's final schedules 0 of 10,000 random",
-        "  swaps improve f (`landscape_plateau.csv`): a local optimum for single swaps. A swap cannot",
-        "  change K, O or the number of empty slots; those move only through crossover and the rare",
-        "  reassign mutation. The fixes in the notes below are reassignments, not swaps.",
-        "",
     ]
-    lines += small_budget_section(small_budget, checkpoints)
-    lines += ["## Notes per instance", ""]
+    lines += small_budget_section(small_budget)
+    lines += ["## Numbers per instance", ""]
     for name in INSTANCES:
-        lines += notes(name, results[name]) + [""]
+        lines += instance_facts(name, results[name])
     lines += [
         "## Figures and files used",
         "",
-        "- `shortfall_by_demand.png`, `convergence_<instance>.png`, `cost_vs_coverage.png`",
+        "- `shortfall_by_demand.png`",
         "- `shortfall_slots.csv` (every short slot of every GA run), `final_metrics.csv`,",
-        "  `checkpoints.csv`, `best_schedules.npz`, `landscape_plateau.csv`, `small_budget.csv`",
+        "  `checkpoints.csv`, `best_schedules.npz`, `small_budget.csv`",
     ]
     path.write_text("\n".join(lines) + "\n")
 
@@ -444,7 +460,7 @@ def main(argv=None):
     small_budget = small_budget_table(checkpoints)
     small_budget.to_csv(out / "small_budget.csv", index=False)
     plot_shortfall_by_demand(by_demand, out / "shortfall_by_demand.png")
-    write_report(out / "instance_analysis.md", final, results, by_demand, small_budget, checkpoints)
+    write_report(out / "instance_analysis.md", final, results, by_demand, small_budget)
     print(f"wrote instance_analysis.md, shortfall CSVs and figure to {out}")
 
 

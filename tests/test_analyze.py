@@ -159,5 +159,7 @@ def test_main_writes_every_output(tmp_path):
                  "final_fitness.png"]:
         assert (tmp_path / name).stat().st_size > 0, name
     summary = (tmp_path / "analysis_summary.md").read_text()
-    assert "from 300 evaluations on" in summary
+    overtake = pd.read_csv(tmp_path / "overtake.csv").set_index("instance")
+    assert overtake.loc["release_week", "mean_curve_ahead_from"] == 300
+    assert "| 300 |" in summary
     assert "feasible_random" in summary and "| ga |" in summary
