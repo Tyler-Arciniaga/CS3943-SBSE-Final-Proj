@@ -102,6 +102,11 @@ python data/generate_instances.py
 # 2. Tuning pilot: GA variants on release_week, seeds 100-102  -> results/pilot.csv
 python experiments/pilot.py
 
+# 2b. Tuning sweep: population 20-400 and crossover 0.1-1.0, seeds 100-109, with
+#     Mann-Whitney U and A12 against the frozen values (~8 minutes)
+#     -> results/tuning_sweep.csv, results/tuning_sweep_stats.csv
+python experiments/tuning_sweep.py
+
 # 3. Main experiment: 3 methods x 2 instances x 30 seeds, 100,000 evaluations each
 #    (180 runs, ~10 minutes)
 python experiments/run_experiments.py
@@ -147,6 +152,7 @@ python experiments/analyze.py --results results/quick
 | `results/best_schedules.npz` | the best schedule of every run, key `instance/method/seed` |
 | `results/ablation/final_metrics.csv`, `checkpoints.csv`, `best_schedules.npz` | the same for the naive-fitness ablation |
 | `results/pilot.csv` | tuning pilot runs |
+| `results/tuning_sweep.csv`, `tuning_sweep_stats.csv` | population and crossover sweep: every run, and per value the test against the frozen value |
 | `results/run_log.txt`, `results/ablation/run_log.txt` | console log of the experiment runner: one line per run with its final fitness and time |
 
 **Statistics and summaries:**

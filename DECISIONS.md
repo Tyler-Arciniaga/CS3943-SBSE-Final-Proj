@@ -219,3 +219,22 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 - `analyze_instances.py` now reads the wage per level from `data/generate_instances.py`
   (`LEVELS`) instead of its own hardcoded copy, so changing the generator's wages cannot break it.
 
+## Population and crossover sweep (2026-12-12)
+
+- What: `experiments/tuning_sweep.py` runs population 20, 50, 100, 200, 400 and crossover
+  probability 0.1, 0.5, 0.9, 1.0 on `release_week`, 10 pilot seeds each (100-109), full budget,
+  other settings frozen. Each value is compared with the frozen one (Mann-Whitney U, A12).
+  Why: the S4 table above lists values as "tried" that have no recorded runs in
+  `results/pilot.csv` (population 200 and 400, crossover 0.1 and 1, budget 50,000, reassign 0.3
+  and 1), and 3 seeds could not separate the remaining population and crossover values. The
+  report needs tuning backed by data (rubric 2.3).
+- Result (`results/tuning_sweep_stats.csv`): the frozen values are confirmed. Population 50 and
+  crossover 0.9 have the highest mean f (0.3519). Population 20 (p = 0.076) and crossover 1.0
+  (p = 0.34) are not significantly different; population 100, 200, 400 and crossover 0.1, 0.5 are
+  significantly worse (p <= 0.0046, still significant after Bonferroni for 7 tests). Larger
+  populations lose because the fixed budget leaves fewer generations (250 at population 400).
+- Effect: no change to the frozen configuration or to any experiment result. The report lists as
+  "tried" only values with recorded runs: budget 20k / 100k / 200k and reassign 0 / 0.1 / 0.5
+  (pilot), population and crossover (sweep). Budget 50,000 and reassign 0.3 and 1 are no longer
+  claimed.
+
