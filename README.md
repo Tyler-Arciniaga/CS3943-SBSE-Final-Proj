@@ -34,7 +34,7 @@ Python 3.11 (tested with 3.11.5). From the project root:
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest                   # 164 tests, up to a minute
+python -m pytest                   # 165 tests, up to a minute
 ```
 
 NOTE: Run every command below from the project root, with the virtual environment active.
@@ -88,7 +88,8 @@ print(result.metrics)
 
 How the default values were chosen (tuning runs on seeds 100-109, kept separate from the
 experiment seeds 0-29) is recorded in `DECISIONS.md`, sections "S4: frozen configuration",
-"Population and crossover sweep" and "Feasibility-preserving operators".
+"Population and crossover sweep", "Feasibility-preserving operators" and "Population and
+crossover sweep for F-GA".
 After changing a parameter, run `python -m pytest`. What to expect:
 
 - **Fitness constants** (`src/fitness.py`): the hand-computed tests (for example
@@ -119,6 +120,10 @@ python experiments/pilot.py
 #     Mann-Whitney U and A12 against the frozen values (~8 minutes)
 #     -> results/tuning_sweep.csv, results/tuning_sweep_stats.csv
 python experiments/tuning_sweep.py
+
+#     The same sweep for F-GA, the main method (about 15 minutes)
+#     -> results/feasible_tuning_sweep.csv, results/feasible_tuning_sweep_stats.csv
+python experiments/tuning_sweep.py --ga ga_feasible
 
 # Tuning of the GA with feasibility-preserving operators, seeds 100-109 (about 12 min)
 #     -> results/feasible_pilot.csv, results/feasible_pilot_stats.csv
@@ -192,7 +197,7 @@ python experiments/analyze.py --results results/quick
 | `results/paper/` | every table and figure in the final report (from `experiments/analyze_paper.py`) |
 | `results/pilot.csv` | tuning pilot runs |
 | `results/feasible_pilot.csv`, `feasible_pilot_stats.csv` | tuning of the feasibility-preserving GA: every run, and the mean per configuration |
-| `results/tuning_sweep.csv`, `tuning_sweep_stats.csv` | population and crossover sweep: every run, and per value the test against the frozen value |
+| `results/tuning_sweep.csv`, `tuning_sweep_stats.csv` (P-GA); `results/feasible_tuning_sweep.csv`, `feasible_tuning_sweep_stats.csv` (F-GA) | population and crossover sweep: every run, and per value the test against the frozen value |
 | `results/run_log.txt`, `results/ablation/run_log.txt` | console log of the experiment runner: one line per run with its final fitness and time |
 
 **Statistics and summaries:**

@@ -372,3 +372,17 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   only slot 107 is a trade-off: it leaves 1 slot short, P-GA 16.3 / 20.4 and F-GA 6.2 / 12.3
   (ordinary / release). Trying every single swap and reassign shows that no final schedule of either GA
   is a strict local optimum.
+
+## Population and crossover sweep for F-GA (2026-12-17)
+
+- What: `experiments/tuning_sweep.py --ga ga_feasible` repeats the 2026-12-12 sweep with F-GA: same values,
+  `release_week`, seeds 100-109, full budget, other settings frozen. Why: F-GA is the main method, but it
+  took population 50 and crossover 0.9 from P-GA without a check of its own. Owner's decision.
+- Run after the main experiment, as a check. It could not influence the reported runs, and nothing was
+  changed because of it.
+- Result (`results/feasible_tuning_sweep_stats.csv`): both values hold. They have the highest mean `f`
+  (0.35337). Population 20 (p = 1.0), population 100 (p = 0.037, but 0.26 after Bonferroni for 7 tests) and
+  crossover 1.0 (p = 0.73) are not significantly different. Population 200 and 400 and crossover 0.1 and 0.5
+  are significantly worse (p = 0.0002, 0.0013 after Bonferroni).
+- Effect: no change to the frozen configuration or to any experiment result. The note above that population
+  and crossover were "kept, not retuned" for F-GA still describes how they were chosen.
