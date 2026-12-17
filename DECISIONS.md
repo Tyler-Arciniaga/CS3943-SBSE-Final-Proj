@@ -1,15 +1,15 @@
 # Decisions and deviations
 
-Log of every deviation from `PROJECT_CONTEXT.md` (what, why, effect) and of tuned values.
+Log of every deviation from the original project plan (what, why, effect) and of tuned values.
 
 ## Flat wage per seniority level (2026-12-07)
 
 - What: junior $45, mid $65, senior $85, replacing a random wage within a band per level
-  (spec 3.1, abstract "Experimental Setup"). Why: owner's choice, for simplicity. Effect:
+  (abstract "Experimental Setup"). Why: owner's choice, for simplicity. Effect:
   wage still rises with skill, so cost and coverage still conflict. Employees at the same
   level now cost the same, and `max_wage` in `K_norm` is 85.
 
-## S1 generator choices not fixed by the spec (2026-12-07)
+## Instance generator choices (2026-12-07)
 
 - Seed 2 for both instances. Effect: `ordinary_week` and `release_week` have the same team and
   the same `r`; they differ only in demand `d`, so result differences come from demand alone.
@@ -21,7 +21,7 @@ Log of every deviation from `PROJECT_CONTEXT.md` (what, why, effect) and of tune
   pass). Chosen before any search was run. Effect: remaining shortfall in results is not forced by
   any single hour. It ignores weekly hours, so it does not promise zero overtime at full coverage.
 
-## S2 fitness bounds and choices not fixed by the spec (2026-12-07)
+## Fitness bounds and other fitness choices (2026-12-07)
 
 - Bounds per instance:
 
@@ -36,9 +36,9 @@ Log of every deviation from `PROJECT_CONTEXT.md` (what, why, effect) and of tune
 - `evaluate` calls `evaluate_batch` with one row, so the fitness math exists in one place. Bounds
   are cached as `Instance.bounds`.
 
-## S3 search choices not fixed by the spec (2026-12-07)
+## Search choices (2026-12-07)
 
-- Starting GA values (replaced by the S4 frozen values below): population 100, 3 swaps per child,
+- Starting GA values (replaced by the frozen values below): population 100, 3 swaps per child,
   crossover probability 0.9.
 - Both methods score schedules with `evaluate_batch` (the function `evaluate` itself calls), so
   the fitness is identical and runs are fast.
@@ -47,22 +47,22 @@ Log of every deviation from `PROJECT_CONTEXT.md` (what, why, effect) and of tune
 - pymoo's duplicate elimination stays on (its default): a child identical to another schedule is
   remade before scoring, so it does not use up budget. Random search has no such step (a repeat
   among 21^336 schedules is practically impossible).
-- Added `src/run_result.py` (not in the spec's layout): the result type, checkpoints and the
+- Added `src/run_result.py` (not in the planned layout): the result type, checkpoints and the
   equal-budget assertion shared by both methods.
 
-## S4: reassign mutation added (2026-12-07)
+## Pilot: reassign mutation added (2026-12-07)
 
 - What: after the swap, each child has a 0.1 chance of one random slot being set to a random
-  employee or 0 (spec 3.6 fallback). Why: a swap cannot change K, O or the number of empty slots;
+  employee or 0 (the planned fallback). Why: a swap cannot change K, O or the number of empty slots;
   owner's decision to include it. Effect: fewer unfilled slots. **No measurable effect on fitness**
   (10 seeds, 100,000 evaluations, mean `f` without / with: release 0.35195 / 0.35190, ordinary
   0.34692 / 0.34728; the spread between seeds is about 0.0004).
 - **To do:** the abstract says "crossover and swap mutation" and must also mention the reassign
   mutation.
 
-## S4: frozen configuration (2026-12-07)
+## Pilot: frozen configuration (2026-12-07)
 
-| Setting | Frozen | S3 start | Tried |
+| Setting | Frozen | Start | Tried |
 | --- | --- | --- | --- |
 | Budget B (evaluations per run, both methods) | 100,000 | 20,000 | 20k, 50k, 100k, 200k |
 | Population size | 50 | 100 | 20, 50, 100, 200, 400 |
@@ -70,7 +70,7 @@ Log of every deviation from `PROJECT_CONTEXT.md` (what, why, effect) and of tune
 | Reassign probability per child | 0.1 | 0 | 0, 0.1, 0.3, 0.5, 1 |
 | Crossover probability | 0.9 | 0.9 | 0.1, 0.5, 0.9, 1 |
 
-Generations = B / population = 2,000. Changes from the spec: B is 100,000 instead of 20,000.
+Generations = B / population = 2,000. Changes from the original plan: B is 100,000 instead of 20,000.
 
 ### Pilot notes
 
@@ -85,7 +85,7 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 | Frozen, no reassign | 0.352 | 59 | 1.7 | 94% | 0 |
 | Frozen, 3 swaps | 0.310 | -388 | 2.7 | 68% | 2.7 |
 | Frozen, 10 swaps | -3.104 | -1741 | 45 | 45% | 29 |
-| S3 starting values | 0.257 | -1142 | 20 | 52% | 18 |
+| Starting values | 0.257 | -1142 | 20 | 52% | 18 |
 | Random search, B = 100,000 | -151.8 | -1384 | 21 | 47% | 30 |
 
 - **Swaps per child mattered most.** Likely reason: every swap moves two people to other hours,
@@ -101,11 +101,11 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 
 ## Feasibility-aware random baseline added (2026-12-07)
 
-- What: `run_feasible_random_search` (spec 3.7, optional). For each (day, hour) it picks 4
+- What: `run_feasible_random_search` (optional). For each (day, hour) it picks 4
   different employees available that day, in random order, one per stream. Same budget, same
   `evaluate`, same seeds as the other methods. Both baselines are reported; the uniform one stays
   because the abstract promises it.
-- Choice not fixed by the spec: it never leaves a slot unfilled ("pick a random employee"). Every
+- Choice not fixed by the plan: it never leaves a slot unfilled ("pick a random employee"). Every
   day has at least 4 available people, so this is always possible (asserted).
 - Effect (pilot seeds 100-109, B = 100,000, mean best `f`):
 
@@ -116,21 +116,22 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 
   The GA's worst seed beat the feasible baseline's best on both instances.
 
-## S5 experiment runner choices not fixed by the spec (2026-12-07)
+## Experiment runner choices (2026-12-07)
 
 - Three methods, not two: GA, uniform random search and the feasibility-aware random baseline,
   all with seeds 0-29 and B = 100,000 on both instances (180 runs).
 - Checkpoints are stored in long format (`results/checkpoints.csv`: one row per run per
   checkpoint) so `analyze.py` can group them with pandas.
-- Extra output not in the spec: `results/best_schedules.npz` (best schedule of every run, key
-  `instance/method/seed`), for S7 (plateau sampling around GA final bests) and S8.
+- Extra output not originally planned: `results/best_schedules.npz` (best schedule of every run, key
+  `instance/method/seed`), for the landscape analysis (plateau sampling around GA final bests) and the
+  instance-level analysis.
 - Resume works through one file per finished run in `results/runs/`, written atomically. A run
   file recorded with a different budget stops the script instead of mixing budgets.
 
-## S6 analysis choices not fixed by the spec (2026-12-07)
+## Analysis choices (2026-12-07)
 
 - Three Mann-Whitney tests per instance, not one: GA vs uniform random, GA vs feasible random,
-  feasible random vs uniform random. Why: there are three methods (S5). Effect: p-values are
+  feasible random vs uniform random. Why: there are three methods (see above). Effect: p-values are
   also reported Bonferroni-corrected (multiplied by 3); every test stays significant
   (p = 9.1e-11 after correction, the smallest possible with 30 vs 30 and no overlap).
 - Added the Vargha-Delaney A12 effect size (standard in SBSE) next to each p-value, because a
@@ -145,10 +146,10 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   both instances, set by the slowest GA run to become valid) and run by run with the same seed
   (median about 6,000, range 4,500 to 7,000).
 
-## S7 landscape and ablation choices not fixed by the spec (2026-12-08)
+## Landscape and ablation choices (2026-12-08)
 
 - Plateau sampling: 10,000 random swaps per kind of start schedule, spread over 30 starts.
-  Four kinds instead of the spec's two (uniform random draws, GA final bests): feasible random
+  Four kinds instead of the two first planned (uniform random draws, GA final bests): feasible random
   draws and feasible random final bests were added, because uniform draws are almost all
   invalid and are not a fair "unoptimized" reference. Extra columns beyond the plateau fraction:
   improving, worsening and violation-creating swaps. Seed 0.
@@ -156,29 +157,29 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   schedules, alongside the scatter.
 - Naive-fitness ablation: run as an extra method `ga_naive` through the same runner
   (`--methods ga_naive --out results/ablation`), so it is resumable and uses the same seeds
-  and budget. It is kept out of the main comparison and S6 outputs. `run_ga` gained a `fitness`
+  and budget. It is kept out of the main comparison and its analysis outputs. `run_ga` gained a `fitness`
   argument (default: the real fitness); the final metrics always come from the real `evaluate`.
 - The naive fitness ignores `d`, and the two instances differ only in `d`, so `ga_naive` solves
   the same problem on both and gives identical results per seed. Expected, not a bug.
 - Ablation reported on `release_week` only (owner's plan: one block of 30 runs, decided once
-  S5 and S6 were done). Effect: no information lost, by the point above; `release_week` is also
+  the main experiment and its analysis were done). Effect: no information lost, by the point above; `release_week` is also
   the only instance with peak (`d = 3`) slots, where the naive fitness was expected to fail.
   Run with `--instances release_week`.
-- **Result differs from the spec's stated goal.** The spec expected the naive GA to "look good
+- **Result differs from the planned goal.** The plan expected the naive GA to "look good
   while peak shortfall is worse". Peak shortfall is only slightly worse (release week mean 0.23
   vs 0.03; 7 of 30 naive runs leave 1 point, small effect, p = 0.025). The large effect is cost:
   the naive GA spends about $25,660 vs $19,460 (+32%) to buy surplus skill, because the naive
   coverage term rewards surplus as much as it punishes shortfall, and its narrower normalization
   range lets coverage outweigh cost. Report it this way; do not claim a large peak-shortfall effect.
 
-## S8 instance-level analysis choices (2026-12-08)
+## Instance-level analysis choices (2026-12-08)
 
-- What: the spec asks for notes on "one instance where the GA wins by a lot and one where it is
-  closest or weakest". With only two instances, and A12 = 1.0 on both, S8 instead compares
+- What: the plan asked for notes on "one instance where the GA wins by a lot and one where it is
+  closest or weakest". With only two instances, and A12 = 1.0 on both, this analysis instead compares
   `ordinary_week` with `release_week` and explains, per instance, where the GA leaves shortfall
   and why. Owner's choice, for simplicity and speed. "Failed" here means partial: what the GA
   leaves unmet, not a loss to the baselines.
-- Uses only existing S5 outputs (no new runs): `experiments/analyze_instances.py` writes
+- Uses only existing main-experiment outputs (no new runs): `experiments/analyze_instances.py` writes
   `results/instance_analysis.md`, `shortfall_slots.csv`, `shortfall_by_demand.csv/.png`. The
   bullet notes are generated from the data, so rerunning keeps them in sync.
 - Added an "exchange rate" view of the fitness: one coverage point weighs as much as
@@ -187,9 +188,9 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 - Convergence speed: evaluations until the best-so-far reaches 95% and 99% of the run's final f.
   Only defined for runs whose final f is positive (all 60 real GA runs).
 
-## S9 live demo choices (2026-12-09)
+## Live demo choices (2026-12-09)
 
-- **Budget 8,000 instead of the spec's 4,000** (spec 3.10). Why: at 4,000 the GA is behind the
+- **Budget 8,000 instead of the planned 4,000.** Why: at 4,000 the GA is behind the
   feasible random baseline in 30 of 30 seeds on both instances, because it is still removing
   violations; it gets ahead for good between 4,500 and 7,000 evaluations
   (`instance_analysis.md`, "Where the search fails: small budgets"). At 8,000 it is ahead in
@@ -200,7 +201,7 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   100,000-evaluation result (seed 1 on `release_week`: C = -838 and 13 unfilled slots, against a
   full-run mean of C = 57 and 0.5 unfilled).
 - `--pace` (default 0.13 s) pauses after each printed generation so the log can be followed live.
-  The search itself takes about 2 s; with pauses the run takes about 25 s, as spec 3.10 asks. The
+  The search itself takes about 2 s; with pauses the run takes about 25 s, as planned. The
   printed search time excludes the pauses. `--pace 0` turns them off.
 - Fallback output: `results/demo/demo_release_week_seed1.txt` and `.png`, from
   `python demo.py` (defaults: `release_week`, seed 1, budget 8,000).
@@ -224,7 +225,7 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 - What: `experiments/tuning_sweep.py` runs population 20, 50, 100, 200, 400 and crossover
   probability 0.1, 0.5, 0.9, 1.0 on `release_week`, 10 pilot seeds each (100-109), full budget,
   other settings frozen. Each value is compared with the frozen one (Mann-Whitney U, A12).
-  Why: the S4 table above lists values as "tried" that have no recorded runs in
+  Why: the pilot table above lists values as "tried" that have no recorded runs in
   `results/pilot.csv` (population 200 and 400, crossover 0.1 and 1, budget 50,000, reassign 0.3
   and 1), and 3 seeds could not separate the remaining population and crossover values. The
   report needs tuning backed by data (rubric 2.3).
@@ -241,7 +242,7 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 ## Feasibility-preserving operators (2026-12-16)
 
 - What: a second GA, `run_ga_feasible` in `src/feasible_ga.py`, whose operators never add a
-  violation. Owner's decision. It changes the DECIDED operators of spec 3.6, so it sits next to the
+  violation. Owner's decision. It changes the originally planned operators, so it sits next to the
   original GA; the original GA and all its results are unchanged.
   - Swap: only if both people are available and not double-booked in their new slots. Random pairs
     are drawn until one is allowed (at most 100 tries).
@@ -256,7 +257,7 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 - Checking whether a move is allowed is not counted as an evaluation, because the schedule is not
   scored. The budget (100,000 scored schedules) is the same, but a run takes longer.
 - `run_ga` gained `crossover` and `mutation` arguments (default: the original operators). Checked:
-  seed 0 on both instances gives exactly the saved S5 schedules.
+  seed 0 on both instances gives exactly the saved main-experiment schedules.
 
 ### Tuning (`experiments/feasible_pilot.py`, `results/feasible_pilot_stats.csv`)
 
@@ -295,13 +296,13 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 
 ## Greedy and exact baselines (2026-12-16)
 
-- What: two baselines beyond the spec. `src/greedy.py` fills each slot with the allowed employee who
+- What: two baselines beyond the original plan. `src/greedy.py` fills each slot with the allowed employee who
   adds the most to `f`, hardest slots (`d * r`) first, and never revisits a choice. `src/exact.py`
   writes the problem as an integer program and solves it with HiGHS (`scipy.optimize.milp`) until
   the optimum is proven (gap 0). Why: demo feedback asked for a greedy or integer programming
   baseline. Random search shows that the GA beats chance; greedy shows whether it beats a simple
   rule, and the optimum shows how far it is from the best possible. Owner's decision.
-- Outside the equal-budget rule (spec 3.7): neither method works by scoring many schedules, and
+- Outside the equal-budget rule: neither method works by scoring many schedules, and
   neither is random. So each has one result per instance, compared on `f` and time, and there is no
   Mann-Whitney test; instead we count the GA runs that beat greedy. The equal-budget comparison with
   random search is unchanged.

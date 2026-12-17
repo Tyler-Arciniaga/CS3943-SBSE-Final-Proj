@@ -87,7 +87,7 @@ print(result.metrics)
 | Seeds, instances, methods of the experiment | `--seeds`, `--instances`, `--methods` on `experiments/run_experiments.py` | 0-29, both instances, and P-GA, RS and FRS. Add F-GA with `--methods ga_feasible` |
 
 How the default values were chosen (tuning runs on seeds 100-109, kept separate from the
-experiment seeds 0-29) is recorded in `DECISIONS.md`, sections "S4: frozen configuration",
+experiment seeds 0-29) is recorded in `DECISIONS.md`, sections "Pilot: frozen configuration",
 "Population and crossover sweep", "Feasibility-preserving operators" and "Population and
 crossover sweep for F-GA".
 After changing a parameter, run `python -m pytest`. What to expect:

@@ -1,4 +1,4 @@
-"""Naive-fitness ablation (spec 3.9).
+"""Naive-fitness ablation.
 
 "Ablation" means to remove one idea and see what breaks. Here the removed idea is our
 coverage term: shortfall weighted by lambda = 3 and by demand d. The naive

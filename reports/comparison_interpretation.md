@@ -1,4 +1,4 @@
-# Interpretation: GA against the baselines (S6)
+# Interpretation: GA against the baselines
 
 > **Superseded by the final report.** This file was written before F-GA, greedy and the optimum
 > existed; "GA" here means P-GA. Correction: it covers only P-GA, FRS and RS, with Bonferroni x 3. The report has four methods (x 6),
@@ -52,14 +52,14 @@ Written by hand. The numbers come from `results/analysis_summary.md`, `results/s
 - **The GA is still improving slowly at the end.** It reaches 95% of its final f after about
   28,000 evaluations and 99% after about 55,000. The median run's last improvement is at about
   97,000 to 98,500. The tuning pilot showed that doubling the budget to 200,000 adds only about
-  0.001 (`DECISIONS.md`, S4), so B = 100,000 is close to where returns flatten.
+  0.001 (`DECISIONS.md`, "Pilot: frozen configuration"), so B = 100,000 is close to where returns flatten.
 
 ## Where the GA loses: small budgets
 
 If the GA is stopped at 4,000 evaluations (the demo budget first planned), it is behind the
 feasible baseline in 30 of 30 runs on both instances, and 4 of 30 runs are still invalid
 (`small_budget.csv`). It is ahead in about half the runs at 6,000 and in every run from
-8,000 on. That is why `demo.py` uses 8,000 (`DECISIONS.md`, S9).
+8,000 on. That is why `demo.py` uses 8,000 (`DECISIONS.md`, "Live demo choices").
 
 ## Execution time (`final_metrics.csv`, column `seconds`)
 

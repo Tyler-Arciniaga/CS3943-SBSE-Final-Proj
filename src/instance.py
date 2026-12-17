@@ -1,4 +1,4 @@
-"""Instance loader (spec 3.1)."""
+"""Instance loader."""
 
 from dataclasses import dataclass
 from functools import cached_property

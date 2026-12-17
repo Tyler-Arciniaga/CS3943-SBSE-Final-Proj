@@ -1,4 +1,4 @@
-"""S8 tests: shortfall bookkeeping, the fitness exchange rate and the report script."""
+"""Tests: shortfall bookkeeping, the fitness exchange rate and the report script."""
 
 import numpy as np
 import pandas as pd

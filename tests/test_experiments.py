@@ -1,4 +1,4 @@
-"""S5 tests: the experiment runner (spec 3.7). Tiny budgets, written to a temp folder."""
+"""Tests: the experiment runner. Tiny budgets, written to a temp folder."""
 
 import json
 

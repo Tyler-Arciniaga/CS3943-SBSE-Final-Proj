@@ -1,4 +1,4 @@
-"""S9 tests: the live demo script runs end to end and logs what it should."""
+"""Tests: the live demo script runs end to end and logs what it should."""
 
 import numpy as np
 import pytest

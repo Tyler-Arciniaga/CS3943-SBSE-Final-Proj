@@ -1,4 +1,4 @@
-"""Instance generator (spec 3.1).
+"""Instance generator.
 
 An "instance" is one concrete problem for the search to solve: the team (wages,
 skills, availability) plus the week's work (required skill and demand per slot).

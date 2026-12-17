@@ -1,6 +1,6 @@
 # Gotchas
 
-One-off notes and things to watch out for and remember. Deviations from the spec and tuned values
+One-off notes and things to watch out for and remember. Deviations from the original plan and tuned values
 still go in `DECISIONS.md`.
 
 ## Be ready to explain in Q&A
@@ -12,7 +12,7 @@ still go in `DECISIONS.md`.
   overtime than that, so `O_norm` goes above 1.
 - **What to say:** the terms are normalized to [0, 1] **for valid schedules**. The abstract says
   [0, 1] without that qualifier.
-- **Why it is left alone:** only schedules that already carry a penalty are affected, and the spec
+- **Why it is left alone:** only schedules that already carry a penalty are affected, and the plan
   does not ask for clipping.
 
 ### An empty schedule scores `f = 0`, far above a random one
@@ -26,7 +26,7 @@ still go in `DECISIONS.md`.
   empty slots, so it scores about 0.25 on average and 0.27 at best. The GA still wins clearly
   (0.35).
 
-### What actually made the GA better (S4)
+### What actually made the GA better (pilot)
 
 - **What:** the jump from `f` = 0.26 to 0.35 on `release_week` came from 1 swap per child instead of
   3 and a 5x larger budget. The reassign mutation does not measurably change fitness.
@@ -40,12 +40,12 @@ still go in `DECISIONS.md`.
   far below 40, so the overtime term is inactive unless a schedule leans heavily on a few people.
 - **Why it matters:** the real trade-off in these results is coverage against cost. Do not present
   overtime as a conflict the GA resolved.
-- **Update (S8):** the GA's final schedules *do* lean on a few people. Employee #9 (mid, $65,
+- **Update (instance-level analysis):** the GA's final schedules *do* lean on a few people. Employee #9 (mid, $65,
   incident skill 4) works exactly 40 h in 26-27 of 30 runs, and no run goes past 40. So `O` is 0
   because the GA stops right at the threshold: the overtime term acts as a cap. Say "overtime
   limits how much the cheapest skilled people are used", not "overtime is irrelevant".
 
-### Remaining shortfall is a fitness trade-off, not a search failure (S8)
+### Remaining shortfall is a fitness trade-off, not a search failure
 
 - Slot 107 (Wed, QA, r = 4, d = 1) is short in all 30 runs on both instances: only senior #3
   ($85) can meet it, and putting #3 there lowers f. At d = 1 a shortfall point is worth only
@@ -63,7 +63,7 @@ still go in `DECISIONS.md`.
 - **Why it matters:** with a demo budget below about 6,000, the GA would lose to this baseline.
   The convergence plots will show the crossing; explain it rather than hide it.
 
-### Landscape (S7): what to say
+### Landscape: what to say
 
 - **Plateaus are modest.** About 11-14% of random swaps leave fitness unchanged, and roughly
   half of those (5-9%) are swaps of two slots holding the same person, which change nothing.
@@ -77,7 +77,7 @@ still go in `DECISIONS.md`.
 
 ### Naive-fitness ablation: the result is about cost, not peaks
 
-- The naive GA leaves peak shortfall only slightly worse (see DECISIONS.md, S7). Its clear
+- The naive GA leaves peak shortfall only slightly worse (see DECISIONS.md, "Landscape and ablation choices"). Its clear
   failure is cost: +32% wages for surplus skill that the business does not need.
 - Its "slots meeting required skill" is higher (0.98 vs 0.94-0.95): a metric that looks better
   for the naive fitness. Be ready to explain why ours is still preferred: it meets demand where

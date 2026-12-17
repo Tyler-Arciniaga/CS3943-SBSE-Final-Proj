@@ -1,4 +1,4 @@
-"""S7 tests: swap sampling, naive fitness, ablation and the landscape script."""
+"""Tests: swap sampling, naive fitness, ablation and the landscape script."""
 
 import numpy as np
 import pandas as pd

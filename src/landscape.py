@@ -1,4 +1,4 @@
-"""Landscape analysis (spec 3.9).
+"""Landscape analysis.
 
 The "fitness landscape" is the picture of fitness over all schedules, where two
 schedules are neighbours if one move (i.e. a single swap) turns one into the other.

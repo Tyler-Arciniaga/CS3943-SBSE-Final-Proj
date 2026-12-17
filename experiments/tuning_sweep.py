@@ -1,8 +1,8 @@
-"""Population size and crossover sweep (supplements the S4 pilot).
+"""Population size and crossover sweep (supplements the pilot).
 Run: python experiments/tuning_sweep.py                    (P-GA, the original GA)
      python experiments/tuning_sweep.py --ga ga_feasible   (F-GA, the main method)
 
-The S4 pilot (pilot.py) changed one setting at a time with only 3 seeds. This
+The pilot (pilot.py) changed one setting at a time with only 3 seeds. This
 sweep gives population size and crossover probability more data: every value
 listed below, 10 seeds each, on release_week, with everything else at the
 frozen configuration and the full budget B.

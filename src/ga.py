@@ -1,4 +1,4 @@
-"""Genetic algorithm in pymoo (spec 3.6).
+"""Genetic algorithm in pymoo.
 
 The GA keeps a population of schedules. Each generation it:
 
@@ -29,7 +29,7 @@ from pymoo.operators.selection.tournament import TournamentSelection
 from src.fitness import evaluate_batch
 from src.run_result import make_result
 
-# Frozen after the pilot step (S4, see DECISIONS.md). Do not tune on the
+# Frozen after the pilot step (see DECISIONS.md). Do not tune on the
 # experiment results.
 POP_SIZE = 50
 N_SWAPS = 1  # swaps per child
@@ -47,7 +47,7 @@ class StaffingProblem(Problem):
         )
         self.inst = inst
         self.fitness = (
-            fitness  # None = our fitness; the naive one for the ablation (S7)
+            fitness  # None = our fitness; the naive one for the ablation
         )
         self.all_f = []  # fitness of every schedule scored, in order
 

@@ -1,4 +1,4 @@
-"""S2 tests: fitness, penalty and metrics (spec 3.3-3.5, 3.8)."""
+"""Tests: fitness, penalty and metrics."""
 
 import time
 from pathlib import Path
@@ -142,7 +142,7 @@ def test_batch_equals_looped_evaluate(inst):
 
 
 def test_violations_match_slow_count(inst):
-    # Check the vectorized counting against the spec's wording, written as loops.
+    # Check the vectorized counting against the definitions, written as loops.
     for x in random_schedules(inst, 5):
         double = 0
         for row in x.reshape(-1, 4):

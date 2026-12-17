@@ -1,4 +1,4 @@
-"""S1 tests: instance generator and loader (spec 3.1)."""
+"""Tests: instance generator and loader."""
 
 from pathlib import Path
 

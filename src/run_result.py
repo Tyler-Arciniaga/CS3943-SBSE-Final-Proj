@@ -1,4 +1,4 @@
-"""What one search run returns. Shared by the GA and random search (spec 3.7).
+"""What one search run returns. Shared by the GA and random search.
 
 Both methods build their result with make_result, so they are counted and
 measured in exactly the same way. That is what makes the comparison fair.
@@ -12,7 +12,7 @@ import numpy as np
 
 from src.fitness import evaluate
 
-BUDGET = 100_000  # evaluations per run, frozen after the pilot step (S4)
+BUDGET = 100_000  # evaluations per run, frozen after the pilot
 CHECKPOINT_EVERY = 100  # record the best fitness every 100 evaluations
 
 

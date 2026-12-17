@@ -1,4 +1,4 @@
-"""S6 tests: statistics and figures (experiments/analyze.py), on small made-up results."""
+"""Tests: statistics and figures (experiments/analyze.py), on small made-up results."""
 
 import numpy as np
 import pandas as pd

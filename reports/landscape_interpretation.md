@@ -1,4 +1,4 @@
-# Interpretation: landscape and naive-fitness ablation (S7)
+# Interpretation: landscape and naive-fitness ablation
 
 > **Superseded by the final report.** This file was written before F-GA, greedy and the optimum
 > existed; "GA" here means P-GA. Correction: the final schedules are **not** strict local optima: checking every single swap and
@@ -27,7 +27,7 @@ Written by hand. The numbers come from `results/landscape_summary.md`,
 - **Why swaps mostly hurt.** A swap moves two people into different hours. In a good schedule,
   that usually puts someone on a day off or in an hour where they already work. This is also
   why 1 swap per child was the best setting in tuning: 3 and 10 swaps produced mostly invalid
-  children (`DECISIONS.md`, S4).
+  children (`DECISIONS.md`, "Pilot: frozen configuration").
 - **A swap cannot change cost or overtime.** It keeps each person's hour count, so K, O and the
   number of empty slots move only through crossover and the reassign mutation. That is why the
   reassign mutation was added, and why the remaining improvements in the GA's final schedules

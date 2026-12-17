@@ -1,4 +1,4 @@
-"""Fitness, penalty and metrics (spec 3.3-3.5, 3.8).
+"""Fitness, penalty and metrics.
 
 Fitness is the score the search tries to MAXIMIZE:
 
@@ -39,7 +39,7 @@ class Bounds:
 
 
 def compute_bounds(inst):
-    """Normalization bounds (spec 3.5). Use inst.bounds, which computes them once."""
+    """Normalization bounds. Use inst.bounds, which computes them once."""
     # Worst coverage: every slot empty. Best: every slot at skill 5.
     C_worst = -LAMBDA * np.sum(inst.d * 2 * inst.r)
     C_best = np.sum(MAX_SKILL - inst.r)
@@ -112,7 +112,7 @@ def evaluate_batch(X, inst, weights=WEIGHTS):
     w_coverage, w_cost, w_overtime = weights
     f = w_coverage * C_norm - w_cost * K_norm - w_overtime * O_norm - P
 
-    # --- Extra metrics for reporting (spec 3.8), not part of the fitness ---
+    # --- Extra metrics for reporting, not part of the fitness ---
     return {
         "f": f,
         "C": C,

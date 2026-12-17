@@ -1,9 +1,9 @@
-"""Experiment runner (spec 3.7, step S5). Run: python experiments/run_experiments.py
+"""Experiment runner. Run: python experiments/run_experiments.py
 
 Runs every method on every instance with seeds 0-29 and the frozen budget, then
 writes three files to results/:
 
-- final_metrics.csv   one row per run: the best schedule's metrics (spec 3.8),
+- final_metrics.csv   one row per run: the best schedule's metrics,
                       the run time, and the mean fitness of every schedule scored.
 - checkpoints.csv     one row per run per checkpoint: best-so-far fitness after
                       100, 200, ... evaluations (for the convergence plots).
@@ -15,7 +15,7 @@ and a run whose file already exists is skipped. If the script is stopped, just
 start it again. The combined files above are rebuilt from results/runs/ at the
 end of every invocation.
 
-Fairness (spec 3.7): every method gets the same instances, the same seed list,
+Fairness: every method gets the same instances, the same seed list,
 the same budget and the same evaluate function. make_result asserts that each
 run scored exactly `budget` schedules; this script checks it again and checks
 that every method has the same number of runs per instance.
@@ -46,7 +46,7 @@ METHODS = {
     "random": run_random_search,  # uniform random search, the promised baseline
     "feasible_random": run_feasible_random_search,  # stronger optional baseline
 }
-# Not part of the main comparison: the naive-fitness ablation (S7), run on its own
+# Not part of the main comparison: the naive-fitness ablation, run on its own
 # with: python experiments/run_experiments.py --methods ga_naive --instances release_week \
 #           --out results/ablation
 # Its checkpoints hold NAIVE fitness; its final metrics use the real evaluate.
@@ -60,7 +60,7 @@ EXTRA_METHODS = {
     "ga_feasible_naive": run_ga_feasible_naive,
 }
 ALL_METHODS = METHODS | EXTRA_METHODS
-SEEDS = list(range(30))  # the same seed list for every method (spec 3.7)
+SEEDS = list(range(30))  # the same seed list for every method
 METRICS = [
     "f", "C", "K", "O", "C_norm", "K_norm", "O_norm", "V_double", "V_avail", "P",
     "unfilled", "frac_meeting_skill", "peak_shortfall",

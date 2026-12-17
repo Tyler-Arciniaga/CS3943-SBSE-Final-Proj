@@ -1,4 +1,4 @@
-"""S0 smoke tests: the packages and project modules can be imported."""
+"""Smoke tests: the packages and project modules can be imported."""
 
 import importlib
 
@@ -21,7 +21,7 @@ def test_project_modules_import(module):
 
 
 def test_pymoo_pieces_used_by_the_ga_import():
-    # The pymoo classes named in spec 3.6.
+    # The pymoo classes the GA uses.
     from pymoo.algorithms.soo.nonconvex.ga import GA  # noqa: F401
     from pymoo.core.mutation import Mutation  # noqa: F401
     from pymoo.operators.crossover.ux import UniformCrossover  # noqa: F401

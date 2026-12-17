@@ -1,4 +1,4 @@
-"""S3 tests: random search, GA and the equal-budget rule (spec 3.6, 3.7)."""
+"""Tests: random search, GA and the equal-budget rule."""
 
 from pathlib import Path
 

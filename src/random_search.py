@@ -1,4 +1,4 @@
-"""Random search baselines (spec 3.7).
+"""Random search baselines.
 
 Draw `budget` schedules at random and keep the best one. Nothing is learned from
 one schedule to the next, so it shows what the GA's selection, crossover and

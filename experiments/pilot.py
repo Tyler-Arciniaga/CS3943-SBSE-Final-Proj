@@ -1,4 +1,4 @@
-"""Pilot runs on release_week (spec step S4). Run: python experiments/pilot.py
+"""Pilot runs on release_week. Run: python experiments/pilot.py
 
 Compares the frozen GA configuration with variants that change ONE setting, plus
 random search, and checks whether cost (K) and overtime (O) improve during GA
@@ -35,7 +35,7 @@ VARIANTS = {
     "crossover 0.5": {"crossover_prob": 0.5},
     "budget 20000": {"budget": 20_000},
     "budget 200000": {"budget": 200_000},
-    "S3 starting values": {"budget": 20_000, "pop_size": 100, "n_swaps": 3, "reassign_prob": 0.0},
+    "starting values": {"budget": 20_000, "pop_size": 100, "n_swaps": 3, "reassign_prob": 0.0},
 }
 METRICS = ["f", "C", "K", "O", "V_double", "V_avail", "unfilled", "frac_meeting_skill", "peak_shortfall"]
 

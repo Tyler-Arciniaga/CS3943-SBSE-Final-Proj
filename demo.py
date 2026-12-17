@@ -1,9 +1,9 @@
-"""Live demo (step S9, spec 3.10): one short GA run on a real instance, shown as it runs.
+"""Live demo: one short GA run on a real instance, shown as it runs.
 
     python demo.py --instance data/instances/release_week.npz --seed 1 --budget 8000
 
 What it does:
-1. Loads the instance from the repo and runs the GA with the frozen settings (S4)
+1. Loads the instance from the repo and runs the GA with the frozen settings
    for `budget` evaluations, printing one line per generation:
    generation, evaluations used, best fitness f, coverage C, wage cost K,
    overtime O and constraint violations of the best schedule so far.
@@ -11,7 +11,7 @@ What it does:
    can be compared on equal terms (same number of schedules scored).
 3. Saves a convergence plot and a copy of the printed log in results/demo/.
 
-Budget 8,000 (not 4,000 as first planned in spec 3.10): below about 7,000
+Budget 8,000 (not 4,000 as first planned): below about 7,000
 evaluations the GA can still be behind the feasible baseline, because its first
 few thousand evaluations go into removing rule violations (results/small_budget.csv;
 reports/instance_interpretation.md, "Where the search fails outright: small budgets"). At 8,000 it is ahead in all 30 seeds.
@@ -84,7 +84,7 @@ def first_lead(ga, rival):
 
 
 def full_experiment_reference(name, path=ROOT / "results" / "final_metrics.csv"):
-    """One line with the GA's mean result in the full experiment (S5), if it exists.
+    """One line with the GA's mean result in the full experiment, if it exists.
 
     The demo budget is 8,000; the experiments used 100,000 per run. This line
     reminds the audience how much further the same GA gets with the full budget.
