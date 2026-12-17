@@ -20,6 +20,10 @@ __pycache__/
 # the combined CSVs and best_schedules.npz are committed instead
 results/runs/
 results/ablation/runs/
+results/feasible_ga/runs/
 
 # Output of the README quick check
 results/quick/
+
+# Report draft (converted to LaTeX separately, not committed)
+report_draft.md

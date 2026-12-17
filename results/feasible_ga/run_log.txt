@@ -1,0 +1,67 @@
+--- start 2026-12-16 19:42:12  budget 100000  seeds 0-29
+ordinary_week  ga_feasible      seed  0  f     0.3485    8.9 s
+ordinary_week  ga_feasible      seed  1  f     0.3484    8.5 s
+ordinary_week  ga_feasible      seed  2  f     0.3487    8.6 s
+ordinary_week  ga_feasible      seed  3  f     0.3485    9.0 s
+ordinary_week  ga_feasible      seed  4  f     0.3486   10.7 s
+ordinary_week  ga_feasible      seed  5  f     0.3486    9.3 s
+ordinary_week  ga_feasible      seed  6  f     0.3486   10.0 s
+ordinary_week  ga_feasible      seed  7  f     0.3486    9.2 s
+ordinary_week  ga_feasible      seed  8  f     0.3488    9.5 s
+ordinary_week  ga_feasible      seed  9  f     0.3485    8.7 s
+ordinary_week  ga_feasible      seed 10  f     0.3482    8.7 s
+ordinary_week  ga_feasible      seed 11  f     0.3486    8.8 s
+ordinary_week  ga_feasible      seed 12  f     0.3485    8.5 s
+ordinary_week  ga_feasible      seed 13  f     0.3487    8.6 s
+ordinary_week  ga_feasible      seed 14  f     0.3487    8.6 s
+ordinary_week  ga_feasible      seed 15  f     0.3485    8.6 s
+ordinary_week  ga_feasible      seed 16  f     0.3487    8.5 s
+ordinary_week  ga_feasible      seed 17  f     0.3485    8.5 s
+ordinary_week  ga_feasible      seed 18  f     0.3487    8.6 s
+ordinary_week  ga_feasible      seed 19  f     0.3486    8.6 s
+ordinary_week  ga_feasible      seed 20  f     0.3486    8.6 s
+ordinary_week  ga_feasible      seed 21  f     0.3486    8.5 s
+ordinary_week  ga_feasible      seed 22  f     0.3486    8.5 s
+ordinary_week  ga_feasible      seed 23  f     0.3484    8.5 s
+ordinary_week  ga_feasible      seed 24  f     0.3486    8.5 s
+ordinary_week  ga_feasible      seed 25  f     0.3487    8.7 s
+ordinary_week  ga_feasible      seed 26  f     0.3485    8.8 s
+ordinary_week  ga_feasible      seed 27  f     0.3486    8.8 s
+ordinary_week  ga_feasible      seed 28  f     0.3489    8.5 s
+ordinary_week  ga_feasible      seed 29  f     0.3487    8.7 s
+release_week   ga_feasible      seed  0  f     0.3531    8.5 s
+release_week   ga_feasible      seed  1  f     0.3535   10.1 s
+release_week   ga_feasible      seed  2  f     0.3531    9.7 s
+release_week   ga_feasible      seed  3  f     0.3534    8.6 s
+release_week   ga_feasible      seed  4  f     0.3535    9.4 s
+release_week   ga_feasible      seed  5  f     0.3533    8.5 s
+release_week   ga_feasible      seed  6  f     0.3532    8.8 s
+release_week   ga_feasible      seed  7  f     0.3532    9.6 s
+release_week   ga_feasible      seed  8  f     0.3534    8.6 s
+release_week   ga_feasible      seed  9  f     0.3533    8.8 s
+release_week   ga_feasible      seed 10  f     0.3535    8.9 s
+release_week   ga_feasible      seed 11  f     0.3532    8.7 s
+release_week   ga_feasible      seed 12  f     0.3534    8.7 s
+release_week   ga_feasible      seed 13  f     0.3533    8.8 s
+release_week   ga_feasible      seed 14  f     0.3532    8.7 s
+release_week   ga_feasible      seed 15  f     0.3533    8.8 s
+release_week   ga_feasible      seed 16  f     0.3532    8.6 s
+release_week   ga_feasible      seed 17  f     0.3531    8.6 s
+release_week   ga_feasible      seed 18  f     0.3535    8.8 s
+release_week   ga_feasible      seed 19  f     0.3535    8.8 s
+release_week   ga_feasible      seed 20  f     0.3533    8.7 s
+release_week   ga_feasible      seed 21  f     0.3532    8.8 s
+release_week   ga_feasible      seed 22  f     0.3534    8.6 s
+release_week   ga_feasible      seed 23  f     0.3529    8.8 s
+release_week   ga_feasible      seed 24  f     0.3535    8.6 s
+release_week   ga_feasible      seed 25  f     0.3530    8.7 s
+release_week   ga_feasible      seed 26  f     0.3532    8.8 s
+release_week   ga_feasible      seed 27  f     0.3533    8.6 s
+release_week   ga_feasible      seed 28  f     0.3527    8.6 s
+release_week   ga_feasible      seed 29  f     0.3532    8.6 s
+runs per instance and method:
+instance       method     
+ordinary_week  ga_feasible    30
+release_week   ga_feasible    30
+compute time of all saved runs: 8.8 min
+--- done in 8.8 min (this invocation)
