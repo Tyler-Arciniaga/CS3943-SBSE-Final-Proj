@@ -21,13 +21,13 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import lil_matrix
 
-from src.fitness import N_STREAMS, OVERTIME_THRESHOLD
+from src.fitness import N_STREAMS, OVERTIME_THRESHOLD, WEIGHTS
 from src.greedy import overtime_cost, slot_values
 
 TIME_LIMIT_SECS = 300
 
 
-def solve_exact(inst):
+def solve_exact(inst, weights=WEIGHTS):
     """Return the proven optimal schedule, or raise if the solver cannot prove it."""
     n_slots, n_ids = inst.n_slots, inst.n_employees + 1
     n_y = n_slots * n_ids
@@ -39,7 +39,7 @@ def solve_exact(inst):
 
     # milp minimizes, so the values get a minus sign.
     costs = np.concatenate(
-        [-slot_values(inst).ravel(), np.full(n_ids, overtime_cost(inst))]
+        [-slot_values(inst, weights).ravel(), np.full(n_ids, overtime_cost(inst, weights))]
     )
 
     # Rule 3: y is at most 1 on a working day and at most 0 on a day off.

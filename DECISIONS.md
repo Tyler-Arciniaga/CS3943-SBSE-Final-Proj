@@ -323,3 +323,38 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   Also, the feasible GA beats greedy on `f` but not on every metric: greedy meets the required skill in
   99.7% of slots (feasible GA 98.2% ordinary, 96.3% release). On release week the GA has lower coverage
   (C 93 vs 116) and wins on `f` through lower wages ($19,572 vs $19,800).
+
+## Weight sweep (2026-12-16)
+
+- What: `experiments/weight_sweep.py` keeps the overtime weight at 0.1 and splits the other 0.9
+  between coverage and cost in 7 ways (0.2 / 0.7 to 0.8 / 0.1). Per split and instance: the exact
+  optimum, greedy, and the feasible GA with its frozen settings and seeds 0-9. Why: demo feedback. One
+  set of weights shows only one point of the coverage-cost trade-off, and Spearman rho over 30 final
+  schedules does not show the trade-off itself. Owner's decision.
+- **The weights stay 0.6 / 0.3 / 0.1.** This measures sensitivity; it is not tuning. Every split is
+  reported.
+- `evaluate`, `evaluate_batch`, `run_greedy` and `solve_exact` gained a `weights` argument (default: the
+  project's weights). Checked: the 0.6 / 0.3 rows equal the saved experiment runs for seeds 0-9.
+- `f` is compared only within a split, as a plain difference to the optimum (`gap`). Across splits each
+  `f` is a different formula, so C, K and unfilled slots are compared. Percent gaps are not used: at
+  cost-heavy splits the best `f` is almost 0.
+- Result (`results/weight_sweep_summary.csv`, `weight_sweep.png`), optimum per split:
+
+  | Coverage / cost | ordinary C | K | unfilled | release C | K | unfilled |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 0.2 / 0.7 | -6756 | $135 | 333 | -7149 | $495 | 325 |
+  | 0.3 / 0.6 | -5518 | $1,965 | 295 | -5356 | $2,780 | 280 |
+  | 0.4 / 0.5 | -1919 | $11,240 | 96 | -2869 | $8,575 | 157 |
+  | 0.5 / 0.4 | -412 | $16,670 | 14 | -434 | $16,615 | 13 |
+  | **0.6 / 0.3** | 126 | $19,760 | 0 | 126 | $19,760 | 0 |
+  | 0.7 / 0.2 | 176 | $20,260 | 0 | 176 | $20,260 | 0 |
+  | 0.8 / 0.1 | 524 | $25,620 | 0 | 524 | $25,620 | 0 |
+
+- Of the tested splits, ours is the most cost-focused one whose optimum staffs every slot. Below it, the
+  fitness prefers leaving slots empty. Going to 0.8 / 0.1 costs about $5,900 more.
+- The GA's mean gap to the optimum is at most 0.0013 in `f` at every split. It beats greedy on average
+  from 0.4 / 0.5 upward (7 to 10 of 10 runs). **At 0.2 / 0.7 and 0.3 / 0.6 greedy is as good or better**
+  (the GA beats it in 0 of 10 runs).
+- Overtime is 0 in every schedule at every split.
+- Limit: a weighted sum can only find trade-offs on the convex outline of the Pareto front, even with an
+  exact solver. NSGA-II would search for the rest (future work).

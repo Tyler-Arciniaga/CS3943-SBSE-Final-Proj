@@ -8,10 +8,10 @@ an earlier choice. No randomness, so there is one result per instance.
 import numpy as np
 
 from src.feasible_ga import can_work
-from src.fitness import LAMBDA, OVERTIME_THRESHOLD, W_COST, W_COVERAGE, W_OVERTIME
+from src.fitness import LAMBDA, OVERTIME_THRESHOLD, WEIGHTS
 
 
-def slot_values(inst):
+def slot_values(inst, weights=WEIGHTS):
     """What each choice adds to f: a table with one row per slot, one column per
     employee ID (column 0 = unfilled).
 
@@ -19,6 +19,7 @@ def slot_values(inst):
     its own. For a valid schedule without overtime, adding up the 336 chosen
     values gives exactly f. Only overtime depends on the other slots.
     """
+    w_coverage, w_cost, _ = weights
     b = inst.bounds
     s = inst.skill[:, inst.stream].T  # (N, E+1) skill of each employee in each slot
     r, d = inst.r[:, None], inst.d[:, None]  # as columns, to line up with s
@@ -31,23 +32,24 @@ def slot_values(inst):
     # C_norm = (C - C_worst) / range, so each slot carries 1/N of C_worst.
     coverage_norm = (coverage - b.C_worst / inst.n_slots) / (b.C_best - b.C_worst)
     cost_norm = inst.wage / b.K_max
-    return W_COVERAGE * coverage_norm - W_COST * cost_norm
+    return w_coverage * coverage_norm - w_cost * cost_norm
 
 
-def overtime_cost(inst):
+def overtime_cost(inst, weights=WEIGHTS):
     """How much f drops for each hour someone works past 40 hours a week."""
     O_max = inst.bounds.O_max
-    return W_OVERTIME / O_max if O_max > 0 else 0.0
+    w_overtime = weights[2]
+    return w_overtime / O_max if O_max > 0 else 0.0
 
 
-def run_greedy(inst, hard_first=True):
+def run_greedy(inst, hard_first=True, weights=WEIGHTS):
     """Return the greedy schedule.
 
     hard_first fills the slots with the highest (demand x required skill) first, so
     they get the best people. Otherwise slots are filled in time order.
     """
-    values = slot_values(inst)
-    extra_hour = overtime_cost(inst)
+    values = slot_values(inst, weights)
+    extra_hour = overtime_cost(inst, weights)
     x = np.zeros(inst.n_slots, dtype=int)  # start with every slot unfilled
     hours = np.zeros(inst.n_employees + 1, dtype=int)  # hours given to each person
 

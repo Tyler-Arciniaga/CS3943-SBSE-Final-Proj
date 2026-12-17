@@ -125,6 +125,10 @@ python experiments/run_experiments.py --methods ga_feasible --out results/feasib
 #     -> results/baselines.csv
 python experiments/run_baselines.py
 
+# 4d. Weight sweep: 7 coverage/cost splits, exact + greedy + GA with 10 seeds (about 15 minutes)
+#     -> results/weight_sweep.csv, weight_sweep_summary.csv, weight_sweep.png
+python experiments/weight_sweep.py
+
 # 5. Statistics and figures (Mann-Whitney U, A12, convergence plots, comparison table)
 python experiments/analyze.py
 
@@ -164,6 +168,7 @@ python experiments/analyze.py --results results/quick
 | `results/ablation/final_metrics.csv`, `checkpoints.csv`, `best_schedules.npz` | the same for the naive-fitness ablation |
 | `results/feasible_ga/final_metrics.csv`, `checkpoints.csv`, `best_schedules.npz` | the same for the GA with feasibility-preserving operators |
 | `results/baselines.csv` | greedy and exact baselines next to the mean of both GAs: metrics, time, gap to the optimum |
+| `results/weight_sweep.csv`, `weight_sweep_summary.csv` | weight sweep: every run, and the mean per instance, split and method |
 | `results/pilot.csv` | tuning pilot runs |
 | `results/feasible_pilot.csv`, `feasible_pilot_stats.csv` | tuning of the feasibility-preserving GA: every run, and the mean per configuration |
 | `results/tuning_sweep.csv`, `tuning_sweep_stats.csv` | population and crossover sweep: every run, and per value the test against the frozen value |
@@ -227,6 +232,7 @@ tests/                       pytest tests for every module
 demo.py                      live demo
 results/                     raw results, statistics and figures (generated)
 reports/                     hand-written interpretation of the results
+CODE_GUIDE.md                explains the data flow, every major function and the NumPy used
 DECISIONS.md                 every deviation from the plan and every tuned value, with reasons
 project_abstract.md          the project proposal
 ```

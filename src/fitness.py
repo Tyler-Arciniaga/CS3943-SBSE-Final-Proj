@@ -19,6 +19,7 @@ import numpy as np
 W_COVERAGE = 0.6
 W_COST = 0.3
 W_OVERTIME = 0.1
+WEIGHTS = (W_COVERAGE, W_COST, W_OVERTIME)  # only the weight sweep uses others
 LAMBDA = 3  # a missing skill point hurts 3x more than an extra one helps
 PENALTY_M = 2  # penalty per constraint violation
 OVERTIME_THRESHOLD = 40  # weekly hours per employee before overtime starts
@@ -59,9 +60,11 @@ def compute_bounds(inst):
     return Bounds(float(C_worst), float(C_best), float(K_max), float(O_max))
 
 
-def evaluate_batch(X, inst):
+def evaluate_batch(X, inst, weights=WEIGHTS):
     """P = number of schedules. N = Number of slots.
     Score many schedules. X has shape (P, N): one schedule per row.
+
+    weights = (coverage, cost, overtime).
 
     Returns a dict where every value is an array of length P.
     """
@@ -106,7 +109,8 @@ def evaluate_batch(X, inst):
     # The penalty is not normalized: one violation (2) outweighs any gain in the
     # other terms (at most 1), so the search is pushed to valid schedules first.
     P = PENALTY_M * (V_double + V_avail)
-    f = W_COVERAGE * C_norm - W_COST * K_norm - W_OVERTIME * O_norm - P
+    w_coverage, w_cost, w_overtime = weights
+    f = w_coverage * C_norm - w_cost * K_norm - w_overtime * O_norm - P
 
     # --- Extra metrics for reporting (spec 3.8), not part of the fitness ---
     return {
@@ -126,8 +130,8 @@ def evaluate_batch(X, inst):
     }
 
 
-def evaluate(x, inst):
+def evaluate(x, inst, weights=WEIGHTS):
     """Score one schedule x of length N. Returns a dict of plain numbers."""
     # convert x into a single row matrix so that we can call evaluate_batch
-    batch = evaluate_batch(np.asarray(x)[None, :], inst)
+    batch = evaluate_batch(np.asarray(x)[None, :], inst, weights)
     return {key: values[0].item() for key, values in batch.items()}
