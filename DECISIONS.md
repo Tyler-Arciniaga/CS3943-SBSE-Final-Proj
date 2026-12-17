@@ -292,3 +292,34 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 - Feasible vs original, two-sided Mann-Whitney on the 30 final `f`: ordinary p = 3.0e-11,
   A12 = 1.0; release p = 3.3e-11, A12 = 0.999. (Not yet corrected for the other tests.)
 - Every final schedule of both GAs is valid and has no overtime.
+
+## Greedy and exact baselines (2026-12-16)
+
+- What: two baselines beyond the spec. `src/greedy.py` fills each slot with the allowed employee who
+  adds the most to `f`, hardest slots (`d * r`) first, and never revisits a choice. `src/exact.py`
+  writes the problem as an integer program and solves it with HiGHS (`scipy.optimize.milp`) until
+  the optimum is proven (gap 0). Why: demo feedback asked for a greedy or integer programming
+  baseline. Random search shows that the GA beats chance; greedy shows whether it beats a simple
+  rule, and the optimum shows how far it is from the best possible. Owner's decision.
+- Outside the equal-budget rule (spec 3.7): neither method works by scoring many schedules, and
+  neither is random. So each has one result per instance, compared on `f` and time, and there is no
+  Mann-Whitney test; instead we count the GA runs that beat greedy. The equal-budget comparison with
+  random search is unchanged.
+- Greedy order: hardest first and time order were both tried. Hardest first is better on both
+  instances, so it is the one to report (the stronger opponent). Both are in the results.
+- An integer program works here because `f` is linear once skills and requirements are known: coverage
+  and cost are sums over slots, and overtime needs one extra variable per employee.
+- Result (`results/baselines.csv`; GA rows are the mean of 30 runs):
+
+  | Method | ordinary `f` | gap | release `f` | gap | Time | Runs beating greedy |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Exact (optimum) | 0.34907 | 0 | 0.35363 | 0 | 0.1 s | n/a |
+  | Feasible GA | 0.34859 | 0.14% | 0.35327 | 0.10% | 8.8 s | 30 and 30 of 30 |
+  | Greedy, hardest first | 0.34791 | 0.33% | 0.35250 | 0.32% | 0.01 s | n/a |
+  | Greedy, time order | 0.34745 | 0.46% | 0.35189 | 0.49% | 0.01 s | n/a |
+  | Original GA | 0.34716 | 0.55% | 0.35190 | 0.49% | 5.1 s | 0 and 5 of 30 |
+
+- **Report honestly:** the exact solver is better and far faster than either GA on these instances.
+  Also, the feasible GA beats greedy on `f` but not on every metric: greedy meets the required skill in
+  99.7% of slots (feasible GA 98.2% ordinary, 96.3% release). On release week the GA has lower coverage
+  (C 93 vs 116) and wins on `f` through lower wages ($19,572 vs $19,800).

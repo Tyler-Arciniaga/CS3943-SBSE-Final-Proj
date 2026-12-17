@@ -118,6 +118,13 @@ python experiments/run_experiments.py
 # 4. Naive-fitness ablation: GA with the naive fitness, release_week, 30 seeds (about 3 minutes)
 python experiments/run_experiments.py --methods ga_naive --instances release_week --out results/ablation
 
+# 4b. GA with feasibility-preserving operators, both instances, 30 seeds (about 9 minutes)
+python experiments/run_experiments.py --methods ga_feasible --out results/feasible_ga
+
+# 4c. Greedy and exact (integer programming) baselines, compared with both GAs (a few seconds)
+#     -> results/baselines.csv
+python experiments/run_baselines.py
+
 # 5. Statistics and figures (Mann-Whitney U, A12, convergence plots, comparison table)
 python experiments/analyze.py
 
@@ -155,6 +162,8 @@ python experiments/analyze.py --results results/quick
 | `results/checkpoints.csv` | best-so-far fitness of every run after every 100 evaluations (convergence data) |
 | `results/best_schedules.npz` | the best schedule of every run, key `instance/method/seed` |
 | `results/ablation/final_metrics.csv`, `checkpoints.csv`, `best_schedules.npz` | the same for the naive-fitness ablation |
+| `results/feasible_ga/final_metrics.csv`, `checkpoints.csv`, `best_schedules.npz` | the same for the GA with feasibility-preserving operators |
+| `results/baselines.csv` | greedy and exact baselines next to the mean of both GAs: metrics, time, gap to the optimum |
 | `results/pilot.csv` | tuning pilot runs |
 | `results/feasible_pilot.csv`, `feasible_pilot_stats.csv` | tuning of the feasibility-preserving GA: every run, and the mean per configuration |
 | `results/tuning_sweep.csv`, `tuning_sweep_stats.csv` | population and crossover sweep: every run, and per value the test against the frozen value |
@@ -207,6 +216,8 @@ src/instance.py              load_instance(path) -> Instance
 src/fitness.py               evaluate / evaluate_batch: the fitness function and metrics
 src/ga.py                    GA (pymoo): problem wrapper, swap + reassign mutation, run_ga
 src/random_search.py         uniform and feasibility-aware random search baselines
+src/greedy.py                greedy baseline: best allowed employee, slot by slot
+src/exact.py                 exact baseline: proven optimum by integer programming (scipy)
 src/run_result.py            shared result type, checkpoints, equal-budget check
 src/naive_fitness.py         naive fitness for the ablation
 src/feasible_ga.py           GA with feasibility-preserving swap, reassign and crossover
