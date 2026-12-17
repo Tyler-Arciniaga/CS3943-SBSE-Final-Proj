@@ -107,6 +107,10 @@ python experiments/pilot.py
 #     -> results/tuning_sweep.csv, results/tuning_sweep_stats.csv
 python experiments/tuning_sweep.py
 
+# Tuning of the GA with feasibility-preserving operators, seeds 100-109 (about 12 min)
+#     -> results/feasible_pilot.csv, results/feasible_pilot_stats.csv
+python experiments/feasible_pilot.py
+
 # 3. Main experiment: 3 methods x 2 instances x 30 seeds, 100,000 evaluations each
 #    (180 runs, ~10 minutes)
 python experiments/run_experiments.py
@@ -152,6 +156,7 @@ python experiments/analyze.py --results results/quick
 | `results/best_schedules.npz` | the best schedule of every run, key `instance/method/seed` |
 | `results/ablation/final_metrics.csv`, `checkpoints.csv`, `best_schedules.npz` | the same for the naive-fitness ablation |
 | `results/pilot.csv` | tuning pilot runs |
+| `results/feasible_pilot.csv`, `feasible_pilot_stats.csv` | tuning of the feasibility-preserving GA: every run, and the mean per configuration |
 | `results/tuning_sweep.csv`, `tuning_sweep_stats.csv` | population and crossover sweep: every run, and per value the test against the frozen value |
 | `results/run_log.txt`, `results/ablation/run_log.txt` | console log of the experiment runner: one line per run with its final fitness and time |
 
@@ -204,6 +209,7 @@ src/ga.py                    GA (pymoo): problem wrapper, swap + reassign mutati
 src/random_search.py         uniform and feasibility-aware random search baselines
 src/run_result.py            shared result type, checkpoints, equal-budget check
 src/naive_fitness.py         naive fitness for the ablation
+src/feasible_ga.py           GA with feasibility-preserving swap, reassign and crossover
 src/landscape.py             swap-neighborhood sampling for the plateau analysis
 experiments/                 pilot, experiment runner and analysis scripts (see above)
 tests/                       pytest tests for every module

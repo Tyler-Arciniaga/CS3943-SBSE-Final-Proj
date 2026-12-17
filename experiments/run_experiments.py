@@ -34,6 +34,7 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.instance import load_instance  # noqa: E402
+from src.feasible_ga import run_ga_feasible  # noqa: E402
 from src.ga import run_ga  # noqa: E402
 from src.naive_fitness import run_ga_naive  # noqa: E402
 from src.random_search import run_feasible_random_search, run_random_search  # noqa: E402
@@ -49,7 +50,9 @@ METHODS = {
 # with: python experiments/run_experiments.py --methods ga_naive --instances release_week \
 #           --out results/ablation
 # Its checkpoints hold NAIVE fitness; its final metrics use the real evaluate.
-EXTRA_METHODS = {"ga_naive": run_ga_naive}
+# Also kept apart: the GA with feasibility-preserving operators, run with:
+# python experiments/run_experiments.py --methods ga_feasible --out results/feasible_ga
+EXTRA_METHODS = {"ga_naive": run_ga_naive, "ga_feasible": run_ga_feasible}
 ALL_METHODS = METHODS | EXTRA_METHODS
 SEEDS = list(range(30))  # the same seed list for every method (spec 3.7)
 METRICS = [

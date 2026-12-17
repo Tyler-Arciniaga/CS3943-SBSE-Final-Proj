@@ -111,6 +111,8 @@ def run_ga(
     crossover_prob=CROSSOVER_PROB,
     on_generation=None,
     fitness=None,
+    crossover=None,
+    mutation=None,
 ):
     """Run the GA for exactly `budget` evaluations and return a RunResult.
 
@@ -123,6 +125,9 @@ def run_ga(
     fitness is the function the GA maximizes (None = evaluate_batch). Leave it alone except for the
     naive-fitness ablation (src/naive_fitness.py). The returned
     metrics always come from the real `evaluate`.
+
+    crossover and mutation replace the default operators (None = the ones in this
+    file). Only src/feasible_ga.py uses them.
     """
     if budget <= 0 or budget % pop_size != 0:
         raise ValueError(
@@ -134,8 +139,8 @@ def run_ga(
         pop_size=pop_size,
         sampling=IntegerRandomSampling(),  # initial population: uniform in 0..E
         selection=TournamentSelection(func_comp=comp_by_cv_and_fitness, pressure=2),
-        crossover=UniformCrossover(prob=crossover_prob),
-        mutation=SwapAndReassignMutation(n_swaps, reassign_prob),
+        crossover=crossover or UniformCrossover(prob=crossover_prob),
+        mutation=mutation or SwapAndReassignMutation(n_swaps, reassign_prob),
         survival=FitnessSurvival(),  # elitism
         eliminate_duplicates=True,  # a child identical to another is remade
     )

@@ -238,3 +238,57 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
   (pilot), population and crossover (sweep). Budget 50,000 and reassign 0.3 and 1 are no longer
   claimed.
 
+## Feasibility-preserving operators (2026-12-16)
+
+- What: a second GA, `run_ga_feasible` in `src/feasible_ga.py`, whose operators never add a
+  violation. Owner's decision. It changes the DECIDED operators of spec 3.6, so it sits next to the
+  original GA; the original GA and all its results are unchanged.
+  - Swap: only if both people are available and not double-booked in their new slots. Random pairs
+    are drawn until one is allowed (at most 100 tries).
+  - Reassign: only to someone available that day and free that hour, or to empty.
+  - Crossover: each child takes whole hours (4 streams) from one parent or the other. Both hard
+    rules can be checked inside one hour, so a valid hour stays valid.
+- Why: demo feedback. Most mutated children of a valid schedule broke a rule and were wasted.
+- The initial population stays uniform random. Why: same starting distribution as the original GA
+  and the uniform random baseline, so a difference between the two GAs comes from the operators
+  alone. So schedules can still be invalid early in a run; the penalty removes those violations.
+  The claim is "valid parents always have valid children", not "every schedule is valid".
+- Checking whether a move is allowed is not counted as an evaluation, because the schedule is not
+  scored. The budget (100,000 scored schedules) is the same, but a run takes longer.
+- `run_ga` gained `crossover` and `mutation` arguments (default: the original operators). Checked:
+  seed 0 on both instances gives exactly the saved S5 schedules.
+
+### Tuning (`experiments/feasible_pilot.py`, `results/feasible_pilot_stats.csv`)
+
+- `release_week`, pilot seeds 100-109, full budget, every combination of swaps 1, 2, 3, 5 and
+  reassign probability 0.1, 0.5, 1. Rule fixed before the runs: highest mean `f` wins. Population 50
+  and crossover 0.9 were kept, not retuned for the new operators.
+- **Frozen: 1 swap, reassign probability 1.0.** With 1 swap the three reassign values are practically
+  tied (mean `f` 0.35337, 0.35334, 0.35334). More swaps per child are worse, even though they no
+  longer create violations.
+
+  | Configuration (10 seeds) | mean `f` | worst `f` | Valid children | First valid schedule |
+  | --- | --- | --- | --- | --- |
+  | Feasible GA, frozen | 0.35337 | 0.35325 | 98% | 1,944 evaluations |
+  | Original GA | 0.35190 | 0.35088 | 22% | 3,347 evaluations |
+
+  "Valid children" = share of schedules scored after the initial population that break no rule.
+- These are tuning runs, not the result to report. That is the experiment below.
+- **To do:** the abstract and the report must describe these operators if this GA is reported.
+
+### Experiment (2026-12-16)
+
+- Run once with the frozen settings: seeds 0-29, both instances, B = 100,000 (60 runs).
+  `python experiments/run_experiments.py --methods ga_feasible --out results/feasible_ga`.
+  Kept apart from the main results; `analyze.py` does not include it yet.
+
+  | Instance | GA | mean `f` | std | worst | best | Slots meeting skill | Seconds per run |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `ordinary_week` | Feasible | 0.34859 | 0.00013 | 0.34821 | 0.34885 | 98.2% | 8.8 |
+  | `ordinary_week` | Original | 0.34716 | 0.00041 | 0.34623 | 0.34791 | 95.1% | 5.1 |
+  | `release_week` | Feasible | 0.35327 | 0.00018 | 0.35274 | 0.35354 | 96.3% | 8.8 |
+  | `release_week` | Original | 0.35190 | 0.00057 | 0.35060 | 0.35280 | 93.9% | 5.0 |
+
+- Feasible vs original, two-sided Mann-Whitney on the 30 final `f`: ordinary p = 3.0e-11,
+  A12 = 1.0; release p = 3.3e-11, A12 = 0.999. (Not yet corrected for the other tests.)
+- Every final schedule of both GAs is valid and has no overtime.
