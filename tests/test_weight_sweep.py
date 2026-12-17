@@ -36,7 +36,9 @@ def test_weights_change_f_and_nothing_else(inst):
     for key in ours:
         if key != "f":
             np.testing.assert_array_equal(ours[key], other[key])
-    expected = 0.2 * ours["C_norm"] - 0.7 * ours["K_norm"] - 0.1 * ours["O_norm"] - ours["P"]
+    expected = (
+        0.2 * ours["C_norm"] - 0.7 * ours["K_norm"] - 0.1 * ours["O_norm"] - ours["P"]
+    )
     np.testing.assert_allclose(other["f"], expected)
 
 
@@ -50,7 +52,9 @@ def test_baselines_use_the_weights(inst, weights):
     # The optimum for these weights beats every other schedule at hand, including
     # the schedule that is optimal for our own weights.
     best = evaluate(solve_exact(inst, weights), inst, weights)["f"]
-    assert best >= evaluate(run_greedy(inst, weights=weights), inst, weights)["f"] - 1e-9
+    assert (
+        best >= evaluate(run_greedy(inst, weights=weights), inst, weights)["f"] - 1e-9
+    )
     assert best >= evaluate(solve_exact(inst), inst, weights)["f"] - 1e-9
     assert best >= f.max()
 
@@ -60,7 +64,9 @@ def test_small_sweep_writes_every_output(tmp_path):
 
     runs = pd.read_csv(tmp_path / "weight_sweep.csv")
     table = pd.read_csv(tmp_path / "weight_sweep_summary.csv")
-    assert len(runs) == 2 * 7 * (1 + 1 + 2)  # instances x splits x (exact, greedy, 2 GA runs)
+    assert len(runs) == 2 * 7 * (
+        1 + 1 + 2
+    )  # instances x splits x (exact, greedy, 2 GA runs)
     assert len(table) == 2 * 7 * 3
     assert (runs[runs["method"] == "exact"]["gap"] == 0).all()
     assert (tmp_path / "weight_sweep.png").stat().st_size > 0

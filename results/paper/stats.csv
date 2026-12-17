@@ -1,0 +1,13 @@
+instance,a,b,U,p,p_bonferroni,A12,effect
+ordinary_week,ga_feasible,ga,900.0,3.010407370963088e-11,1.8062444225778527e-10,1.0,large
+ordinary_week,ga_feasible,feasible_random,900.0,3.010407370963088e-11,1.8062444225778527e-10,1.0,large
+ordinary_week,ga_feasible,random,900.0,3.010407370963088e-11,1.8062444225778527e-10,1.0,large
+ordinary_week,ga,feasible_random,900.0,3.0198593591621564e-11,1.8119156154972938e-10,1.0,large
+ordinary_week,ga,random,900.0,3.0198593591621564e-11,1.8119156154972938e-10,1.0,large
+ordinary_week,feasible_random,random,900.0,3.0198593591621564e-11,1.8119156154972938e-10,1.0,large
+release_week,ga_feasible,ga,899.0,3.3300636144067504e-11,1.9980381686440504e-10,0.9988888888888889,large
+release_week,ga_feasible,feasible_random,900.0,3.012295606683285e-11,1.8073773640099708e-10,1.0,large
+release_week,ga_feasible,random,900.0,3.012295606683285e-11,1.8073773640099708e-10,1.0,large
+release_week,ga,feasible_random,900.0,3.0198593591621564e-11,1.8119156154972938e-10,1.0,large
+release_week,ga,random,900.0,3.0198593591621564e-11,1.8119156154972938e-10,1.0,large
+release_week,feasible_random,random,900.0,3.0198593591621564e-11,1.8119156154972938e-10,1.0,large

@@ -1,0 +1,5 @@
+instance,method,n_swaps,no_op,equal,better,worse,new_violation,mean_change_when_worse
+ordinary_week,ga_feasible,10000,0.0869,0.1064,0.0,0.8936,0.7596,-2.4240104461840732
+ordinary_week,ga,10000,0.0873,0.1103,0.0001,0.8896,0.7601,-2.4371518502037137
+release_week,ga_feasible,10000,0.0852,0.1077,0.0,0.8923,0.7581,-2.426875882988796
+release_week,ga,10000,0.088,0.1107,0.0001,0.8892,0.757,-2.4378056059909947

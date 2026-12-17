@@ -46,8 +46,9 @@ SEEDS = list(range(10))
 METRICS = ["f", "C", "K", "O", "V_double", "V_avail", "unfilled",
            "frac_meeting_skill", "peak_shortfall"]  # fmt: skip
 LABELS = {"exact": "Optimum (integer programming)", "greedy": "Greedy",
-          "ga_feasible": "GA, feasibility-preserving"}  # fmt: skip
-COLORS = {"exact": "#52514e", "greedy": "#eb6834", "ga_feasible": "#2a78d6"}
+          "ga_feasible": "F-GA"}  # fmt: skip
+# Same colors as the report figures (experiments/analyze_paper.py).
+COLORS = {"exact": "#898781", "greedy": "#0b0b0b", "ga_feasible": "#4a3aa7"}
 
 
 def one_run(job):
@@ -144,7 +145,7 @@ def plot(table, path):
     axes[0][0].legend(frameon=False, loc="lower right")
     axes[1][0].legend(frameon=False, loc="best")
     fig.suptitle(
-        "Weight sweep: labels are coverage weight / cost weight, GA points are means"
+        "Weight sweep: labels are coverage weight / cost weight, F-GA points are means"
     )
     fig.tight_layout()
     fig.savefig(path, dpi=150)

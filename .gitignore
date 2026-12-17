@@ -21,9 +21,13 @@ __pycache__/
 results/runs/
 results/ablation/runs/
 results/feasible_ga/runs/
+results/feasible_ablation/runs/
 
 # Output of the README quick check
 results/quick/
 
 # Report draft (converted to LaTeX separately, not committed)
 report_draft.md
+report_sections_4_to_6.tex
+report_section_4_to_6.text
+CODE_GUIDE.md

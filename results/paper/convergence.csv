@@ -1,0 +1,5 @@
+instance,method,valid_median,valid_max,ahead_runs,ahead_min,ahead_median,ahead_max,p95_median,p99_median,last_gain_median,greedy_passed_runs,greedy_passed_median
+ordinary_week,ga_feasible,2000.0,2300,30,2400,2900.0,3400,10700.0,24400.0,97950.0,30,50650.0
+ordinary_week,ga,3300.0,6300,30,5000,6000.0,7000,28900.0,55300.0,97200.0,0,
+release_week,ga_feasible,2000.0,2300,30,2600,2900.0,3200,10450.0,24300.0,98200.0,30,48750.0
+release_week,ga,3250.0,6300,30,4500,6050.0,6900,28050.0,55400.0,98500.0,5,

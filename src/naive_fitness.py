@@ -20,6 +20,7 @@ looks good to the naive score leave more shortfall where demand is highest?
 
 import numpy as np
 
+from src.feasible_ga import run_ga_feasible
 from src.fitness import MAX_SKILL, W_COST, W_COVERAGE, W_OVERTIME, evaluate_batch
 from src.ga import run_ga
 
@@ -47,3 +48,8 @@ def evaluate_naive_batch(X, inst):
 def run_ga_naive(inst, budget, seed):
     """The frozen GA, but maximizing the naive fitness instead of ours."""
     return run_ga(inst, budget, seed, fitness=evaluate_naive_batch)
+
+
+def run_ga_feasible_naive(inst, budget, seed):
+    """The same for the feasibility-preserving GA (src/feasible_ga.py)."""
+    return run_ga_feasible(inst, budget, seed, fitness=evaluate_naive_batch)

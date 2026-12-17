@@ -2,17 +2,27 @@
 
 A genetic algorithm (GA) assigns 20 employees to the hourly slots of 4 work streams (incident
 response, support triage, code review, QA) over one week. It maximizes skill coverage of demand
-while keeping total wage cost and overtime low. The GA is compared with two random search baselines
-under the same evaluation budget: uniform random search, and a feasibility-aware random search
-that only works with valid schedules.
+while keeping total wage cost and overtime low. Methods compared:
+
+| Name in the report | Name in the code and CSV files | File | What it is |
+| --- | --- | --- | --- |
+| **F-GA** (main method) | `ga_feasible` | `src/feasible_ga.py` | GA whose operators never add a rule violation |
+| P-GA | `ga` | `src/ga.py` | the same GA with standard operators; only the penalty handles violations |
+| FRS | `feasible_random` | `src/random_search.py` | random search over valid schedules only |
+| RS | `random` | `src/random_search.py` | uniform random search |
+| Greedy | `greedy` | `src/greedy.py` | one pass, best allowed employee per slot |
+| Optimum | `exact` | `src/exact.py` | proven optimum by integer programming |
+
+The first four are run with the same evaluation budget (100,000 schedules scored per run, 30 runs).
+Greedy and the optimum are deterministic references.
 
 - Problem: 7 days x 12 hours x 4 streams = 336 slots. A schedule is an integer vector `x` of
   length 336, where `x[i]` is an employee ID (1 to 20) or 0 for an unfilled slot. The search
   space has 21^336 possible schedules (includes both valid and invalid schedules).
 - Fitness (to maximize): `f(x) = 0.6 * C_norm - 0.3 * K_norm - 0.1 * O_norm - P(x)`, with
   demand-weighted asymmetric coverage `C`, wage cost `K`, overtime `O` and a penalty function `P` for
-  double-booking and unavailability. The full definition is in `project_abstract.md` and
-  `src/fitness.py`.
+  double-booking and unavailability. The full definition is in the report and in
+  `src/fitness.py`. (`project_abstract.md` is the original proposal and predates F-GA.)
 - Instances: `ordinary_week` and `release_week` in `data/instances/`. They have the same team
   and differ only in demand across the hours.
 
@@ -24,14 +34,14 @@ Python 3.11 (tested with 3.11.5). From the project root:
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest                   # 113 tests, about 5 seconds
+python -m pytest                   # 164 tests, up to a minute
 ```
 
 NOTE: Run every command below from the project root, with the virtual environment active.
 
 ## Running the search
 
-### Live demo (one GA run, about 25 seconds)
+### Live demo (one P-GA run, about 25 seconds)
 
 ```bash
 python demo.py
@@ -55,11 +65,12 @@ to `results/demo/demo_<instance>_seed<seed>.txt` and `.png`.
 
 ```python
 from src.instance import load_instance
-from src.ga import run_ga
+from src.feasible_ga import run_ga_feasible  # F-GA, the main method
+from src.ga import run_ga                    # P-GA
 from src.random_search import run_random_search, run_feasible_random_search
 
 inst = load_instance("data/instances/release_week.npz")
-result = run_ga(inst, budget=100_000, seed=0)
+result = run_ga_feasible(inst, budget=100_000, seed=0)  # about 10 seconds
 print(result.metrics)
 ```
 
@@ -67,15 +78,17 @@ print(result.metrics)
 
 | What | Where | Default value |
 | --- | --- | --- |
-| Population size, swaps per child, reassign probability, crossover probability | `src/ga.py` (`POP_SIZE`, `N_SWAPS`, `REASSIGN_PROB`, `CROSSOVER_PROB`), or as arguments to `run_ga` | 50, 1, 0.1, 0.9 |
+| F-GA: swaps per child, reassign probability | `src/feasible_ga.py` (`N_SWAPS`, `REASSIGN_PROB`), or as arguments to `run_ga_feasible` | 1, 1.0 |
+| Population size and crossover probability (both GAs); P-GA's swaps per child and reassign probability | `src/ga.py` (`POP_SIZE`, `N_SWAPS`, `REASSIGN_PROB`, `CROSSOVER_PROB`), or as arguments to `run_ga` | 50, 1, 0.1, 0.9 |
 | Evaluation budget per run (all methods) | `src/run_result.py` (`BUDGET`), or `--budget` on the scripts | 100,000 |
 | Checkpoint interval for convergence curves | `src/run_result.py` (`CHECKPOINT_EVERY`) | 100 evaluations |
 | Fitness weights, coverage `lambda`, penalty multiplier `M`, overtime threshold | `src/fitness.py` (`W_COVERAGE`, `W_COST`, `W_OVERTIME`, `LAMBDA`, `PENALTY_M`, `OVERTIME_THRESHOLD`) | 0.6, 0.3, 0.1, 3, 2, 40 h |
 | Team, wages, skills, days off, demand pattern, instance seed | config block at the top of `data/generate_instances.py` | see file |
-| Seeds, instances, methods of the experiment | `--seeds`, `--instances`, `--methods` on `experiments/run_experiments.py` | 0-29, both instances, all three methods |
+| Seeds, instances, methods of the experiment | `--seeds`, `--instances`, `--methods` on `experiments/run_experiments.py` | 0-29, both instances, and P-GA, RS and FRS. Add F-GA with `--methods ga_feasible` |
 
-How the default values were chosen (pilot runs on seeds 100-102, kept separate from the
-experiment seeds 0-29) is recorded in `DECISIONS.md`, section "S4: frozen configuration".
+How the default values were chosen (tuning runs on seeds 100-109, kept separate from the
+experiment seeds 0-29) is recorded in `DECISIONS.md`, sections "S4: frozen configuration",
+"Population and crossover sweep" and "Feasibility-preserving operators".
 After changing a parameter, run `python -m pytest`. What to expect:
 
 - **Fitness constants** (`src/fitness.py`): the hand-computed tests (for example
@@ -92,7 +105,7 @@ After changing a parameter, run `python -m pytest`. What to expect:
 ## Reproducing the experiments
 
 All randomness is seeded: the instances (seed 2), the experiment runs (seeds 0-29, the same
-list for every method), the pilot (seeds 100-102) and the landscape sampling (seed 0). The
+list for every method), the tuning runs (seeds 100-109) and the landscape sampling (seed 0). The
 steps below rebuild every result file and figure in `results/`.
 
 ```bash
@@ -111,14 +124,14 @@ python experiments/tuning_sweep.py
 #     -> results/feasible_pilot.csv, results/feasible_pilot_stats.csv
 python experiments/feasible_pilot.py
 
-# 3. Main experiment: 3 methods x 2 instances x 30 seeds, 100,000 evaluations each
+# 3. Main experiment: P-GA, FRS and RS x 2 instances x 30 seeds, 100,000 evaluations each
 #    (180 runs, ~10 minutes)
 python experiments/run_experiments.py
 
 # 4. Naive-fitness ablation: GA with the naive fitness, release_week, 30 seeds (about 3 minutes)
 python experiments/run_experiments.py --methods ga_naive --instances release_week --out results/ablation
 
-# 4b. GA with feasibility-preserving operators, both instances, 30 seeds (about 9 minutes)
+# 4b. Main experiment, F-GA (the main method), both instances, 30 seeds (about 9 minutes)
 python experiments/run_experiments.py --methods ga_feasible --out results/feasible_ga
 
 # 4c. Greedy and exact (integer programming) baselines, compared with both GAs (a few seconds)
@@ -129,6 +142,9 @@ python experiments/run_baselines.py
 #     -> results/weight_sweep.csv, weight_sweep_summary.csv, weight_sweep.png
 python experiments/weight_sweep.py
 
+# 4e. Naive-fitness ablation of the feasible GA (about 5 minutes) -> results/feasible_ablation/
+python experiments/run_experiments.py --methods ga_feasible_naive --instances release_week --out results/feasible_ablation
+
 # 5. Statistics and figures (Mann-Whitney U, A12, convergence plots, comparison table)
 python experiments/analyze.py
 
@@ -137,9 +153,12 @@ python experiments/analyze_landscape.py
 
 # 7. Instance-level analysis (where shortfall remains, small budgets)
 python experiments/analyze_instances.py
+
+# 8. Every table and figure in the final report -> results/paper/ (needs 3, 4b and 4e)
+python experiments/analyze_paper.py
 ```
 
-Steps 5 to 7 only read the files written by steps 3 and 4, so the statistics can be recomputed
+Steps 5 to 8 only read the files written by steps 3 and 4, so the statistics can be recomputed
 from the committed raw results without rerunning any search.
 
 **Resuming and rerunning.** `run_experiments.py` saves each finished run to its own file in
@@ -169,6 +188,8 @@ python experiments/analyze.py --results results/quick
 | `results/feasible_ga/final_metrics.csv`, `checkpoints.csv`, `best_schedules.npz` | the same for the GA with feasibility-preserving operators |
 | `results/baselines.csv` | greedy and exact baselines next to the mean of both GAs: metrics, time, gap to the optimum |
 | `results/weight_sweep.csv`, `weight_sweep_summary.csv` | weight sweep: every run, and the mean per instance, split and method |
+| `results/feasible_ablation/` | the naive-fitness ablation of the GA with feasibility-preserving operators |
+| `results/paper/` | every table and figure in the final report (from `experiments/analyze_paper.py`) |
 | `results/pilot.csv` | tuning pilot runs |
 | `results/feasible_pilot.csv`, `feasible_pilot_stats.csv` | tuning of the feasibility-preserving GA: every run, and the mean per configuration |
 | `results/tuning_sweep.csv`, `tuning_sweep_stats.csv` | population and crossover sweep: every run, and per value the test against the frozen value |
@@ -186,7 +207,8 @@ python experiments/analyze.py --results results/quick
 | `results/instance_analysis.md`, `shortfall_slots.csv`, `shortfall_by_demand.csv`, `small_budget.csv` | instance-level analysis |
 
 The `.md` files in `results/` hold numbers and definitions only, so they stay correct after
-any rerun. **Interpretation** is written by hand in `reports/`, separately for each analysis:
+any rerun. **Interpretation** is written by hand in `reports/`, separately for each analysis.
+These files describe the earlier P-GA results; the final report replaces them.
 
 | File | Interprets |
 | --- | --- |
@@ -198,11 +220,21 @@ Each report starts with a **Source** block: the default configuration and the re
 written from. The reports are not regenerated, so after a rerun with other settings, check their
 claims against the new tables.
 
-**Charts** (PNG files in `results/`):
+**Charts in the final report** (PNG files in `results/paper/`, plus `results/weight_sweep.png`):
 
 | File | Shows |
 | --- | --- |
-| `convergence_ordinary_week.png`, `convergence_release_week.png` | mean best-so-far fitness with a +/- 1 std band, all three methods |
+| `paper/convergence_ordinary_week.png`, `paper/convergence_release_week.png` | convergence of all four equal-budget methods, with greedy and the optimum |
+| `paper/final_fitness.png` | final fitness of every F-GA and P-GA run, with greedy and the optimum |
+| `paper/shortfall.png` | share of slots left short, by demand level |
+| `weight_sweep.png` | the coverage-cost trade-off and the gap to the optimum, per weight split |
+
+**Earlier charts** (PNG files in `results/`). These were made before F-GA existed: "GA" means P-GA.
+Two of them share a file name with a chart in `results/paper/`, so do not mix them up.
+
+| File | Shows |
+| --- | --- |
+| `convergence_ordinary_week.png`, `convergence_release_week.png` | mean best-so-far fitness with a +/- 1 std band: P-GA, FRS and RS |
 | `final_fitness.png` | final best fitness of every run, GA vs feasible random search |
 | `cost_vs_coverage.png` | wage cost against coverage of the final schedules |
 | `ablation.png` | GA with the real fitness vs GA with the naive fitness |
@@ -231,11 +263,10 @@ experiments/                 pilot, experiment runner and analysis scripts (see 
 tests/                       pytest tests for every module
 demo.py                      live demo
 results/                     raw results, statistics and figures (generated)
-reports/                     hand-written interpretation of the results
-CODE_GUIDE.md                explains the data flow, every major function and the NumPy used
+reports/                     hand-written interpretation of the earlier P-GA results
 DECISIONS.md                 every deviation from the plan and every tuned value, with reasons
 project_abstract.md          the project proposal
 ```
 
-The search algorithms (`src/ga.py`, `src/random_search.py`) do not compute fitness themselves:
+The search algorithms (`src/ga.py`, `src/feasible_ga.py`, `src/random_search.py`) do not compute fitness themselves:
 they call `evaluate_batch` from `src/fitness.py`, the same function for every method.

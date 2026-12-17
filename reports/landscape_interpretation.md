@@ -1,5 +1,9 @@
 # Interpretation: landscape and naive-fitness ablation (S7)
 
+> **Superseded by the final report.** This file was written before F-GA, greedy and the optimum
+> existed; "GA" here means P-GA. Correction: the final schedules are **not** strict local optima: checking every single swap and
+> reassign finds at least one improving move in all of them.
+
 Written by hand. The numbers come from `results/landscape_summary.md`,
 `results/landscape_plateau.csv`, `results/cost_coverage.csv` and `results/ablation_table.csv`.
 

@@ -358,3 +358,17 @@ Reproduce with `python experiments/pilot.py` (writes `results/pilot.csv`). Means
 - Overtime is 0 in every schedule at every split.
 - Limit: a weighted sum can only find trade-offs on the convex outline of the Pareto front, even with an
   exact solver. NSGA-II would search for the rest (future work).
+
+## Report analysis with the feasible GA (2026-12-17)
+
+- The report uses the feasibility-preserving GA (called F-GA there) as the main method and the original GA
+  (P-GA) as a comparison. `experiments/analyze_paper.py` writes every table and figure for it to
+  `results/paper/`. The older analysis scripts and their outputs still describe the original GA.
+- New runs: naive-fitness ablation with F-GA (`ga_feasible_naive`, `release_week`, seeds 0-29), so the
+  ablation uses the main method.
+- Four random methods now give 6 pairs per instance, so Bonferroni multiplies by 6 (was 3).
+- **Correction.** `reports/` and the earlier draft say the shortfall the GA leaves comes from the fitness
+  trade-offs and the team, and that its final schedules are local optima for swaps. The optimum shows that
+  only slot 107 is a trade-off: it leaves 1 slot short, P-GA 16.3 / 20.4 and F-GA 6.2 / 12.3
+  (ordinary / release). Trying every single swap and reassign shows that no final schedule of either GA
+  is a strict local optimum.

@@ -1,5 +1,9 @@
 # Interpretation: GA against the baselines (S6)
 
+> **Superseded by the final report.** This file was written before F-GA, greedy and the optimum
+> existed; "GA" here means P-GA. Correction: it covers only P-GA, FRS and RS, with Bonferroni x 3. The report has four methods (x 6),
+> plus greedy and the optimum.
+
 Written by hand. The numbers come from `results/analysis_summary.md`, `results/stats.csv`,
 `results/comparison_table.csv`, `results/overtake.csv` and `results/small_budget.csv`.
 

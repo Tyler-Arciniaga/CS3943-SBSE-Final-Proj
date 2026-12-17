@@ -1,0 +1,36 @@
+--- start 2026-12-17 00:00:11  budget 100000  seeds 0-29
+release_week   ga_feasible_naive seed  0  f     0.3186   10.2 s
+release_week   ga_feasible_naive seed  1  f     0.3188    9.6 s
+release_week   ga_feasible_naive seed  2  f     0.3177    9.8 s
+release_week   ga_feasible_naive seed  3  f     0.3192    9.6 s
+release_week   ga_feasible_naive seed  4  f     0.3190    9.6 s
+release_week   ga_feasible_naive seed  5  f     0.3190    9.9 s
+release_week   ga_feasible_naive seed  6  f     0.3192   10.9 s
+release_week   ga_feasible_naive seed  7  f     0.3189   10.4 s
+release_week   ga_feasible_naive seed  8  f     0.3185   11.6 s
+release_week   ga_feasible_naive seed  9  f     0.3190   22.2 s
+release_week   ga_feasible_naive seed 10  f     0.3199   14.5 s
+release_week   ga_feasible_naive seed 11  f     0.3194   17.0 s
+release_week   ga_feasible_naive seed 12  f     0.3194   12.9 s
+release_week   ga_feasible_naive seed 13  f     0.3191   15.2 s
+release_week   ga_feasible_naive seed 14  f     0.3187   14.1 s
+release_week   ga_feasible_naive seed 15  f     0.3180   15.6 s
+release_week   ga_feasible_naive seed 16  f     0.3185   16.2 s
+release_week   ga_feasible_naive seed 17  f     0.3193   16.3 s
+release_week   ga_feasible_naive seed 18  f     0.3192   20.4 s
+release_week   ga_feasible_naive seed 19  f     0.3188   27.6 s
+release_week   ga_feasible_naive seed 20  f     0.3191   12.2 s
+release_week   ga_feasible_naive seed 21  f     0.3201   22.7 s
+release_week   ga_feasible_naive seed 22  f     0.3191   19.1 s
+release_week   ga_feasible_naive seed 23  f     0.3195   12.9 s
+release_week   ga_feasible_naive seed 24  f     0.3194   20.7 s
+release_week   ga_feasible_naive seed 25  f     0.3192   19.2 s
+release_week   ga_feasible_naive seed 26  f     0.3183   14.0 s
+release_week   ga_feasible_naive seed 27  f     0.3189   10.1 s
+release_week   ga_feasible_naive seed 28  f     0.3197   10.1 s
+release_week   ga_feasible_naive seed 29  f     0.3187    9.8 s
+runs per instance and method:
+instance      method           
+release_week  ga_feasible_naive    30
+compute time of all saved runs: 7.2 min
+--- done in 7.2 min (this invocation)

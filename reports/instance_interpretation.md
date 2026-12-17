@@ -1,5 +1,9 @@
 # Interpretation: why the search succeeds or stalls on each instance (S8)
 
+> **Superseded by the final report.** This file was written before F-GA, greedy and the optimum
+> existed; "GA" here means P-GA. Correction: most of the remaining shortfall is **search error**, not a limit of the team or the fitness.
+> The proven optimum leaves only slot 107 short, and covers every incident slot with the same team.
+
 Written by hand. The numbers come from `results/instance_analysis.md`,
 `results/shortfall_by_demand.csv`, `results/small_budget.csv` and
 `results/landscape_plateau.csv`.
