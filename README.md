@@ -280,6 +280,8 @@ results/                     raw results, statistics and figures (generated)
 reports/                     hand-written interpretation of the earlier P-GA results
 DECISIONS.md                 every deviation from the plan and every tuned value, with reasons
 project_abstract.md          the project proposal
+CS_3943_SBSE_Final_Report.pdf  the final report (ACM format)
+Project-Slide-Deck.pdf       the presentation slides
 ```
 
 The search algorithms (`src/ga.py`, `src/feasible_ga.py`, `src/random_search.py`) do not compute fitness themselves:
