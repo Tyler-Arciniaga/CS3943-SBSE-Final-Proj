@@ -113,10 +113,10 @@ steps below rebuild every result file and figure in `results/`.
 # 1. Instances (already committed; regenerating without changing the generator gives identical files)
 python data/generate_instances.py
 
-# 2. Tuning pilot: GA variants on release_week, seeds 100-102  -> results/pilot.csv
+# 2. Tuning pilot: P-GA variants on release_week, seeds 100-102  -> results/pilot.csv
 python experiments/pilot.py
 
-# 2b. Tuning sweep: population 20-400 and crossover 0.1-1.0, seeds 100-109, with
+# 2b. Tuning sweep for P-GA: population 20-400 and crossover 0.1-1.0, seeds 100-109, with
 #     Mann-Whitney U and A12 against the frozen values (~8 minutes)
 #     -> results/tuning_sweep.csv, results/tuning_sweep_stats.csv
 python experiments/tuning_sweep.py
@@ -125,7 +125,7 @@ python experiments/tuning_sweep.py
 #     -> results/feasible_tuning_sweep.csv, results/feasible_tuning_sweep_stats.csv
 python experiments/tuning_sweep.py --ga ga_feasible
 
-# Tuning of the GA with feasibility-preserving operators, seeds 100-109 (about 12 min)
+# Tuning of F-GA (feasibility-preserving operators), seeds 100-109 (about 12 min)
 #     -> results/feasible_pilot.csv, results/feasible_pilot_stats.csv
 python experiments/feasible_pilot.py
 
@@ -133,33 +133,42 @@ python experiments/feasible_pilot.py
 #    (180 runs, ~10 minutes)
 python experiments/run_experiments.py
 
-# 4. Naive-fitness ablation: GA with the naive fitness, release_week, 30 seeds (about 3 minutes)
+# 4. Naive-fitness ablation of P-GA: P-GA with the naive fitness, release_week, 30 seeds
+#    (about 3 minutes) -> results/ablation/
 python experiments/run_experiments.py --methods ga_naive --instances release_week --out results/ablation
 
 # 4b. Main experiment, F-GA (the main method), both instances, 30 seeds (about 9 minutes)
 python experiments/run_experiments.py --methods ga_feasible --out results/feasible_ga
 
-# 4c. Greedy and exact (integer programming) baselines, compared with both GAs (a few seconds)
+# 4c. Greedy and exact (integer programming) baselines, compared with the saved P-GA and F-GA
+#     results from steps 3 and 4b (a few seconds)
 #     -> results/baselines.csv
 python experiments/run_baselines.py
 
-# 4d. Weight sweep: 7 coverage/cost splits, exact + greedy + GA with 10 seeds (about 15 minutes)
+# 4d. Weight sweep: 7 coverage/cost splits, exact + greedy + F-GA with 10 seeds (about 15 minutes)
 #     -> results/weight_sweep.csv, weight_sweep_summary.csv, weight_sweep.png
 python experiments/weight_sweep.py
 
-# 4e. Naive-fitness ablation of the feasible GA (about 5 minutes) -> results/feasible_ablation/
+# 4e. Naive-fitness ablation of F-GA: F-GA with the naive fitness, release_week, 30 seeds
+#     (about 5 minutes) -> results/feasible_ablation/
 python experiments/run_experiments.py --methods ga_feasible_naive --instances release_week --out results/feasible_ablation
 
-# 5. Statistics and figures (Mann-Whitney U, A12, convergence plots, comparison table)
+# 5. Statistics and figures for step 3 (P-GA, FRS, RS): Mann-Whitney U, A12, convergence plots,
+#    comparison table
 python experiments/analyze.py
 
-# 6. Landscape analysis (plateaus, cost vs coverage) and ablation table
+# 6. Landscape analysis (plateaus, cost vs coverage) and ablation table, from steps 3 and 4 (P-GA)
+#    The F-GA version used in the final report is in step 8.
 python experiments/analyze_landscape.py
 
-# 7. Instance-level analysis (where shortfall remains, small budgets)
+# 7. Instance-level analysis of P-GA (where shortfall remains, small budgets)
+#    The F-GA version used in the final report is in step 8.
 python experiments/analyze_instances.py
 
-# 8. Every table and figure in the final report -> results/paper/ (needs 3, 4b and 4e)
+# 8. Every table and figure in the final report, F-GA as the main method -> results/paper/
+#    (needs 3, 4b and 4e). Includes the F-GA landscape analysis (random swaps, improving moves,
+#    cost vs coverage, ablation) and instance-level analysis (shortfall per demand level,
+#    stream and day; small budgets; convergence speed), with P-GA alongside.
 python experiments/analyze_paper.py
 ```
 
